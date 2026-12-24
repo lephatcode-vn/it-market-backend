@@ -128,6 +128,14 @@ def lay_tin():
     ).defer('mo_ta', 'yeu_cau')
 
 
+def co_ky_nang(ds_ten):
+    """Điều kiện lọc: tin có ít nhất một kỹ năng trong danh sách."""
+    # lọc thẳng qua ky_nangs thì một tin bị lặp nhiều dòng, phải thêm
+    # distinct() và SQL Server chạy rất chậm
+    noi = TinKyNang.objects.filter(ky_nang__ten__in=ds_ten)
+    return Q(id__in=noi.values('tin'))
+
+
 def kem_ky_nang(ds_tin):
     """Lấy sẵn kỹ năng cho cả danh sách tin bằng một câu truy vấn."""
     # prefetch_related gửi kèm mã của từng tin, vài nghìn tin thì
@@ -326,9 +334,8 @@ class DanhSachTin(ApiView):
         if g.get('tu_khoa', '').strip():
             tu_khoa = doc_chuoi(g['tu_khoa'], 'tu_khoa', 200)
             q = q.filter(
-                Q(tieu_de__icontains=tu_khoa)
-                | Q(ky_nangs__ten__iexact=tu_khoa)
-            ).distinct()
+                Q(tieu_de__icontains=tu_khoa) | co_ky_nang([tu_khoa])
+            )
             if request.nguoi_dung:
                 LichSuTimKiem.objects.create(
                     nguoi_dung=request.nguoi_dung, tu_khoa=tu_khoa
@@ -380,10 +387,7 @@ class TinTuongTu(ApiView):
             return len(a & b) / len(a | b)
 
         ung_vien = kem_ky_nang(
-            lay_tin()
-            .filter(ky_nangs__ten__in=a)
-            .exclude(id=goc.id)
-            .distinct()
+            lay_tin().filter(co_ky_nang(a)).exclude(id=goc.id)
         )
         top = sorted(ung_vien, key=do_giong, reverse=True)[:3]
         return self.tra_ve(
@@ -451,7 +455,7 @@ class GoiYTin(ApiView):
             raise LoiNghiepVu('Hãy khai báo kỹ năng trong hồ sơ trước')
         so_khop = lambda t: len(cua_toi & t.ten_ky_nang())
         ung_vien = kem_ky_nang(
-            lay_tin().filter(ky_nangs__ten__in=cua_toi).distinct()
+            lay_tin().filter(co_ky_nang(cua_toi))
         )
         top = sorted(
             ung_vien, key=lambda t: (-so_khop(t), -(t.luong_max or 0))
@@ -470,7 +474,9 @@ class KyNangConThieu(ApiView):
         nganh = self.lay(NganhNghe, ma)
         cua_toi = {k.ten for k in request.nguoi_dung.ky_nangs.all()}
         ds = kem_ky_nang(
-            lay_tin().filter(nganh_id__in=nganh.lay_ma())
+            TinTuyenDung.objects.filter(
+                nganh_id__in=nganh.lay_ma()
+            ).only('id')
         )
         return self.tra_ve(
             {
@@ -501,7 +507,9 @@ class KyNangDiKem(ApiView):
         goc = KyNang.objects.filter(ten__iexact=ten).first()
         if not goc:
             raise KhongTimThay(f'Không có kỹ năng {ten}')
-        ds = kem_ky_nang(lay_tin().filter(ky_nangs=goc))
+        ds = kem_ky_nang(
+            TinTuyenDung.objects.filter(ky_nangs=goc).only('id')
+        )
         return self.tra_ve(
             {
                 'ky_nang': goc.ten,
@@ -528,7 +536,9 @@ class ThongKeView(ApiView):
         if loai not in LOAI_THONG_KE:
             raise KhongTimThay(f'Không có kiểu thống kê {loai}')
         lop = LOAI_THONG_KE[loai]
-        ds = lay_tin()
+        # chỉ có 10 tỉnh và 21 ngành, lấy riêng nhẹ hơn join cả 8.000 tin
+        ds = TinTuyenDung.objects.defer('mo_ta', 'yeu_cau')
+        ds = ds.prefetch_related('tinh', 'nganh')
         if lop.can_ky_nang:
             ds = kem_ky_nang(ds)
         return self.tra_ve(lop(ds).chay())

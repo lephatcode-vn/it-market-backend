@@ -116,6 +116,16 @@ class TinTuyenDung(models.Model):
     mo_ta = models.TextField()
     yeu_cau = models.TextField(blank=True)
 
+    class Meta:
+        # hai cách sắp xếp của GET /api/tin/, có chỉ mục thì SQL Server
+        # không phải sắp xếp lại cả bảng để lấy 10 tin
+        indexes = [
+            models.Index(fields=['-nam', 'id'], name='tin_theo_nam'),
+            models.Index(
+                fields=['-luong_max', 'id'], name='tin_theo_luong'
+            ),
+        ]
+
     # views.kem_ky_nang() điền sẵn khi cần kỹ năng của rất nhiều tin
     tap_ky_nang = None
 
