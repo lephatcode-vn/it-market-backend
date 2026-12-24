@@ -116,10 +116,15 @@ class TinTuyenDung(models.Model):
     mo_ta = models.TextField()
     yeu_cau = models.TextField(blank=True)
 
+    # views.kem_ky_nang() điền sẵn khi cần kỹ năng của rất nhiều tin
+    tap_ky_nang = None
+
     def __str__(self):
         return self.tieu_de
 
     def ten_ky_nang(self):
+        if self.tap_ky_nang is not None:
+            return self.tap_ky_nang
         return {k.ten for k in self.ky_nangs.all()}
 
     def to_dict(self):
