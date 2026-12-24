@@ -1,0 +1,2229 @@
+{
+  "info": {
+    "name": "vieclamit",
+    "description": "Chạy cả bộ theo thứ tự từ trên xuống. Trước khi chạy, điền mat_khau_quan_tri trong environment vieclamit-local.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Tài khoản",
+      "item": [
+        {
+          "name": "Danh sách API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Đủ 18 đường dẫn\", () => pm.expect(kq.length === 18).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng ký",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dang-ky/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dang-ky",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"{{ten_thanh_vien}}\",\n  \"mat_khau\": \"{{mat_khau_thanh_vien}}\",\n  \"ho_ten\": \"Nguyễn Văn Thử\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// tên mới mỗi lần chạy để chạy lại nhiều lần không bị trùng",
+                  "pm.environment.set(\"ten_thanh_vien\", \"thu_\" + Date.now());",
+                  "pm.environment.set(\"mat_khau_thanh_vien\", \"mk_\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 201\", () => pm.response.to.have.status(201));",
+                  "const kq = pm.response.json();",
+                  "pm.environment.set(\"ma_thanh_vien\", kq.id);",
+                  "pm.test(\"Vai trò mặc định là thành viên\", () => pm.expect(kq.vai_tro === \"thanh_vien\").to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng ký trùng tên",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dang-ky/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dang-ky",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"{{ten_thanh_vien}}\",\n  \"mat_khau\": \"{{mat_khau_thanh_vien}}\",\n  \"ho_ten\": \"Nguyễn Văn Thử\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng ký thiếu trường",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dang-ky/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dang-ky",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"thieu\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng nhập sai mật khẩu",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dang-nhap/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dang-nhap",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"{{ten_thanh_vien}}\",\n  \"mat_khau\": \"sai-mat-khau\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng nhập thành viên",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dang-nhap/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dang-nhap",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"{{ten_thanh_vien}}\",\n  \"mat_khau\": \"{{mat_khau_thanh_vien}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"token_thanh_vien\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng nhập quản trị viên",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dang-nhap/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dang-nhap",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"{{ten_quan_tri}}\",\n  \"mat_khau\": \"{{mat_khau_quan_tri}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.environment.set(\"token_quan_tri\", kq.token);",
+                  "pm.test(\"Đúng vai trò quản trị\", () => pm.expect(kq.vai_tro === \"quan_tri\").to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Body là một chuỗi",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dang-nhap/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dang-nhap",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"abc\"",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Xem hồ sơ không token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ho-so/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ho-so",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Xem hồ sơ",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ho-so/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ho-so",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Tin tuyển dụng",
+      "item": [
+        {
+          "name": "Cây ngành nghề",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/nganh/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nganh",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "const tim = (n, ten) => n.ten === ten ? n : n.con.map(c => tim(c, ten)).find(Boolean);",
+                  "const web = tim(kq, \"Lập trình Web\");",
+                  "pm.environment.set(\"ma_web\", web.id);",
+                  "pm.environment.set(\"ma_backend\", tim(kq, \"Backend\").id);",
+                  "pm.test(\"Ngành cha bằng tổng các ngành con\", () => pm.expect(web.so_tin === web.con.reduce((t, c) => t + c.so_tin, 0)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tìm python ở Hà Nội lương từ 20 triệu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin/?tu_khoa=python&tinh=Hà Nội&luong_tu=20000000&sap_xep=luong",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "tu_khoa",
+                  "value": "python"
+                },
+                {
+                  "key": "tinh",
+                  "value": "Hà Nội"
+                },
+                {
+                  "key": "luong_tu",
+                  "value": "20000000"
+                },
+                {
+                  "key": "sap_xep",
+                  "value": "luong"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Mọi tin đều ở Hà Nội, tới 20 triệu trở lên\", () => pm.expect(kq.tong > 0 && kq.ket_qua.every(t => t.tinh === \"Hà Nội\" && t.luong_max >= 20000000)).to.be.true);",
+                  "pm.environment.set(\"ma_tin\", kq.ket_qua[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lọc theo ngành cha",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin/?nganh={{ma_web}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "nganh",
+                  "value": "{{ma_web}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Có tin của ngành con\", () => pm.expect(kq.ket_qua.every(t => [\"Lập trình Web\", \"Backend\", \"Frontend\", \"Fullstack\"].includes(t.nganh))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trang 2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin/?trang=2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "trang",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Mỗi trang 10 tin\", () => pm.expect(kq.trang === 2 && kq.ket_qua.length === 10).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trang không hợp lệ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin/?trang=abc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "trang",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chi tiết tin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin/{{ma_tin}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                "{{ma_tin}}",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Có kỹ năng và lương hiển thị\", () => pm.expect(Array.isArray(kq.ky_nang) && kq.luong_hien_thi.length > 0).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tin không tồn tại",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin/0/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                "0",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tin tương tự",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin/{{ma_tin}}/tuong-tu/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                "{{ma_tin}}",
+                "tuong-tu",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Có 3 tin\", () => pm.expect(kq.tuong_tu.length === 3).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tin tương tự của tin không tồn tại",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin/0/tuong-tu/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                "0",
+                "tuong-tu",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Quản lý tin",
+      "item": [
+        {
+          "name": "Thêm tin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tieu_de\": \"Lập trình viên Backend (tin thử Postman)\",\n  \"mo_ta\": \"Xây dựng REST API\",\n  \"yeu_cau\": \"Biết Python và Git\",\n  \"nam\": 2026,\n  \"cong_ty\": \"Công ty Thử Nghiệm\",\n  \"tinh\": \"Hà Nội\",\n  \"nganh\": {{ma_backend}},\n  \"luong_min\": 15000000,\n  \"luong_max\": 35000000,\n  \"kinh_nghiem\": 24,\n  \"ky_nang\": [\n    \"Python\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 201\", () => pm.response.to.have.status(201));",
+                  "const kq = pm.response.json();",
+                  "pm.environment.set(\"ma_tin_moi\", kq.id);",
+                  "pm.test(\"Lưu đủ kỹ năng và kinh nghiệm\", () => pm.expect(kq.ky_nang.length === 2 && kq.kinh_nghiem_thang === 24).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thêm tin thứ hai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tieu_de\": \"Tin thử thứ hai\",\n  \"mo_ta\": \"Xây dựng REST API\",\n  \"yeu_cau\": \"Biết Python và Git\",\n  \"nam\": 2026,\n  \"cong_ty\": \"Công ty Thử Nghiệm\",\n  \"tinh\": \"Hà Nội\",\n  \"nganh\": {{ma_backend}},\n  \"luong_min\": 15000000,\n  \"luong_max\": 35000000,\n  \"kinh_nghiem\": 24,\n  \"ky_nang\": [\n    \"Python\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"ma_tin_hai\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thành viên thêm tin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tieu_de\": \"Lập trình viên Backend (tin thử Postman)\",\n  \"mo_ta\": \"Xây dựng REST API\",\n  \"yeu_cau\": \"Biết Python và Git\",\n  \"nam\": 2026,\n  \"cong_ty\": \"Công ty Thử Nghiệm\",\n  \"tinh\": \"Hà Nội\",\n  \"nganh\": {{ma_backend}},\n  \"luong_min\": 15000000,\n  \"luong_max\": 35000000,\n  \"kinh_nghiem\": 24,\n  \"ky_nang\": [\n    \"Python\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thêm tin với tỉnh không có",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tieu_de\": \"Lập trình viên Backend (tin thử Postman)\",\n  \"mo_ta\": \"Xây dựng REST API\",\n  \"yeu_cau\": \"Biết Python và Git\",\n  \"nam\": 2026,\n  \"cong_ty\": \"Công ty Thử Nghiệm\",\n  \"tinh\": \"Sao Hỏa\",\n  \"nganh\": {{ma_backend}},\n  \"luong_min\": 15000000,\n  \"luong_max\": 35000000,\n  \"kinh_nghiem\": 24,\n  \"ky_nang\": [\n    \"Python\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sửa tin",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin/{{ma_tin_moi}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                "{{ma_tin_moi}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"luong_max\": 40000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Lương đã đổi\", () => pm.expect(kq.luong_hien_thi === \"15 - 40 triệu đồng\").to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sửa tiêu đề thành null",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin/{{ma_tin_moi}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                "{{ma_tin_moi}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tieu_de\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thành viên xóa tin",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin/{{ma_tin_moi}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                "{{ma_tin_moi}}",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Xóa tin",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin/{{ma_tin_hai}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                "{{ma_tin_hai}}",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Xem lại tin đã xóa",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin/{{ma_tin_hai}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                "{{ma_tin_hai}}",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Cá nhân hóa",
+      "item": [
+        {
+          "name": "Gợi ý khi chưa có kỹ năng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/goi-y/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "goi-y",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sửa kỹ năng trong hồ sơ",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ho-so/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ho-so",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Nguyễn Văn Đã Sửa\",\n  \"ky_nang\": [\n    \"Git\",\n    \"Python\",\n    \"SQL\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Có 3 kỹ năng\", () => pm.expect(kq.ky_nang.length === 3).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kỹ năng không có trong hệ thống",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ho-so/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ho-so",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ky_nang\": [\n    \"Nấu ăn\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gợi ý tin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/goi-y/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "goi-y",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"5 tin, tin đầu khớp 3/3\", () => pm.expect(kq.length === 5 && kq[0].khop === \"3/3\").to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gợi ý không token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/goi-y/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "goi-y",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kỹ năng còn thiếu cho Backend",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nganh/{{ma_backend}}/ky-nang-con-thieu/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nganh",
+                "{{ma_backend}}",
+                "ky-nang-con-thieu",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Không gợi ý kỹ năng đã có\", () => pm.expect(kq.nen_hoc_them.length === 5 && kq.nen_hoc_them.every(k => !kq.da_co.includes(k.ten))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kỹ năng còn thiếu, ngành không tồn tại",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nganh/0/ky-nang-con-thieu/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nganh",
+                "0",
+                "ky-nang-con-thieu",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lưu tin không token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin-da-luu/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin-da-luu",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tin\": {{ma_tin_moi}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lưu tin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin-da-luu/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin-da-luu",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tin\": {{ma_tin_moi}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lưu trùng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin-da-luu/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin-da-luu",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tin\": {{ma_tin_moi}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Danh sách tin đã lưu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin-da-luu/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin-da-luu",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Có đúng 1 tin\", () => pm.expect(kq.length === 1).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lịch sử tìm kiếm",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/lich-su/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lich-su",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Từ khóa gần nhất là python\", () => pm.expect(kq[0].tu_khoa === \"python\").to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lịch sử không token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/lich-su/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lich-su",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Thống kê",
+      "item": [
+        {
+          "name": "Thống kê tinh",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/thong-ke/tinh/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thong-ke",
+                "tinh",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Có kết quả\", () => pm.expect(kq.length > 0 && \"luong_trung_vi\" in kq[0]).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thống kê nganh",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/thong-ke/nganh/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thong-ke",
+                "nganh",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Có kết quả\", () => pm.expect(kq.length > 0 && \"luong_trung_vi\" in kq[0]).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thống kê kinh-nghiem",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/thong-ke/kinh-nghiem/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thong-ke",
+                "kinh-nghiem",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Có kết quả\", () => pm.expect(kq.length > 0 && \"luong_trung_vi\" in kq[0]).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thống kê nam",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/thong-ke/nam/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thong-ke",
+                "nam",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Có kết quả\", () => pm.expect(kq.length > 0 && \"luong_trung_vi\" in kq[0]).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thống kê ky-nang-luong",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/thong-ke/ky-nang-luong/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thong-ke",
+                "ky-nang-luong",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Có kết quả\", () => pm.expect(kq.length > 0 && \"luong_trung_vi\" in kq[0]).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Loại thống kê không tồn tại",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/thong-ke/abc/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thong-ke",
+                "abc",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Top 5 kỹ năng",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/thong-ke/ky-nang/?top=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thong-ke",
+                "ky-nang",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "top",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Đúng 5 kỹ năng\", () => pm.expect(kq.length === 5).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Top không hợp lệ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/thong-ke/ky-nang/?top=-1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thong-ke",
+                "ky-nang",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "top",
+                  "value": "-1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kỹ năng đi kèm Python",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ky-nang/Python/di-kem/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ky-nang",
+                "Python",
+                "di-kem",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"SQL đi kèm nhiều nhất\", () => pm.expect(kq.di_kem[0].ten === \"SQL\").to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kỹ năng đi kèm HTML/CSS",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ky-nang/HTML/CSS/di-kem/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ky-nang",
+                "HTML",
+                "CSS",
+                "di-kem",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kỹ năng không tồn tại",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ky-nang/Cobol/di-kem/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ky-nang",
+                "Cobol",
+                "di-kem",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Từ khóa phổ biến bằng thành viên",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/thong-ke/tu-khoa/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thong-ke",
+                "tu-khoa",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Từ khóa phổ biến",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/thong-ke/tu-khoa/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thong-ke",
+                "tu-khoa",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Có từ khóa python\", () => pm.expect(kq.some(k => k.tu_khoa === \"python\")).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Quản trị người dùng",
+      "item": [
+        {
+          "name": "Danh sách tài khoản",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nguoi-dung/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nguoi-dung",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Thành viên xem danh sách tài khoản",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nguoi-dung/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nguoi-dung",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vai trò không hợp lệ",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nguoi-dung/{{ma_thanh_vien}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nguoi-dung",
+                "{{ma_thanh_vien}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vai_tro\": \"vua\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Khóa tài khoản",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nguoi-dung/{{ma_thanh_vien}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nguoi-dung",
+                "{{ma_thanh_vien}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hoat_dong\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Đã khóa\", () => pm.expect(kq.hoat_dong === false).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dùng token cũ sau khi bị khóa",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_thanh_vien}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ho-so/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ho-so",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng nhập lại sau khi bị khóa",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dang-nhap/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dang-nhap",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"{{ten_thanh_vien}}\",\n  \"mat_khau\": \"{{mat_khau_thanh_vien}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dọn tin thử",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin/{{ma_tin_moi}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                "{{ma_tin_moi}}",
+                ""
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
