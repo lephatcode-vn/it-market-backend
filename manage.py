@@ -6,6 +6,8 @@ import sys
 
 def main():
     """Run administrative tasks."""
+    # cửa sổ lệnh Windows để mặc định thì in tiếng Việt bị lỗi
+    sys.stdout.reconfigure(encoding='utf-8')
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'vieclamit.settings')
     try:
         from django.core.management import execute_from_command_line
