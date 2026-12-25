@@ -79,13 +79,14 @@ Các model không có mũi tên kế thừa đều kế thừa `models.Model` c�
 
 ```mermaid
 classDiagram
+    direction LR
     AbstractUser <|-- NguoiDung
     UserManager <|-- QuanLyNguoiDung
     NguoiDung ..> QuanLyNguoiDung : objects
     CongTy "1" -- "*" TinTuyenDung
     TinhThanh "1" -- "*" TinTuyenDung
     NganhNghe "1" -- "*" TinTuyenDung
-    NganhNghe "0..1" -- "*" NganhNghe : cha
+    NganhNghe "0..1" -- "*" NganhNghe
     TinTuyenDung "1" -- "*" TinKyNang
     KyNang "1" -- "*" TinKyNang
     NguoiDung "*" -- "*" KyNang
@@ -168,6 +169,7 @@ classDiagram
 
 ```mermaid
 classDiagram
+    direction RL
     View <|-- ApiView
     class ApiView {
         +dispatch(request)
@@ -195,6 +197,70 @@ classDiagram
     ApiView <|-- TuKhoaPhoBien
     ApiView <|-- ThongKeView
     ApiView <|-- DanhSachApi
+    class DangKy {
+        +post(request)
+    }
+    class DangNhap {
+        +post(request)
+    }
+    class HoSo {
+        +get(request)
+        +put(request)
+    }
+    class DanhSachNguoiDung {
+        +get(request)
+    }
+    class ChiTietNguoiDung {
+        +put(request, ma)
+    }
+    class DanhSachTin {
+        +SAP_XEP$
+        +MOI_TRANG$
+        +get(request)
+        +post(request)
+        +loc(request)
+    }
+    class ChiTietTin {
+        +get(request, ma)
+        +put(request, ma)
+        +delete(request, ma)
+    }
+    class TinTuongTu {
+        +get(request, ma)
+    }
+    class CayNganh {
+        +get(request)
+    }
+    class TinDaLuuView {
+        +get(request)
+        +post(request)
+    }
+    class LichSu {
+        +get(request)
+    }
+    class GoiYTin {
+        +get(request)
+    }
+    class KyNangConThieu {
+        +get(request, ma)
+    }
+    class KyNangDiKem {
+        +get(request, ten)
+    }
+    class ThongKeKyNang {
+        +get(request)
+    }
+    class TuKhoaPhoBien {
+        +get(request)
+    }
+    class ThongKeView {
+        +get(request, loai)
+    }
+    class DanhSachApi {
+        +PHUONG_THUC$
+        +get(request)
+    }
+    LoiNghiepVu <.. ApiView : bắt lỗi
     ThongKeView ..> ThongKe : chọn lớp qua LOAI_THONG_KE
 ```
 
@@ -204,7 +270,7 @@ classDiagram
 classDiagram
     class ThongKe {
         <<abstract>>
-        +can_ky_nang
+        +can_ky_nang$
         -_ds_tin
         +\_\_init\_\_(ds_tin)
         +nhom(tin)*
@@ -217,7 +283,21 @@ classDiagram
     ThongKe <|-- ThongKeTheoKinhNghiem
     ThongKe <|-- ThongKeTheoNam
     ThongKe <|-- ThongKeTheoKyNang
+    class ThongKeTheoTinh {
+        +nhom(tin)
+    }
+    class ThongKeTheoNganh {
+        +nhom(tin)
+    }
+    class ThongKeTheoKinhNghiem {
+        +MOC$
+        +nhom(tin)
+    }
+    class ThongKeTheoNam {
+        +nhom(tin)
+    }
     class ThongKeTheoKyNang {
+        +can_ky_nang$
         +nhom(tin)
         +chay(toi_thieu)
     }
@@ -229,18 +309,18 @@ classDiagram
 classDiagram
     Exception <|-- LoiNghiepVu
     class LoiNghiepVu {
-        ma = 400
+        +ma = 400$
     }
     LoiNghiepVu <|-- ChuaDangNhap
     LoiNghiepVu <|-- KhongCoQuyen
     LoiNghiepVu <|-- KhongTimThay
     class ChuaDangNhap {
-        ma = 401
+        +ma = 401$
     }
     class KhongCoQuyen {
-        ma = 403
+        +ma = 403$
     }
     class KhongTimThay {
-        ma = 404
+        +ma = 404$
     }
 ```
