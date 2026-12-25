@@ -2,32 +2,33 @@ from abc import ABC, abstractmethod
 
 
 class ThongKe(ABC):
-    """Lớp cha của các kiểu thống kê, lớp con quyết định cách chia nhóm."""
+    """Khung chung của các kiểu thống kê, lớp con chỉ lo cách chia nhóm."""
 
     can_ky_nang = False
 
     def __init__(self, ds_tin):
-        """Nhận danh sách tin cần thống kê.
+        """Giữ lại danh sách tin để lát nữa thống kê.
 
-        Input: ds_tin là các TinTuyenDung.
-        Output: không có.
+        Input: ds_tin là QuerySet hoặc list các tin.
+        Output: không có, chỉ gán vào đối tượng.
         """
         self._ds_tin = ds_tin
 
     @abstractmethod
     def nhom(self, tin):
-        """Cho biết tin thuộc nhóm nào, lớp con phải tự viết.
+        """Trả lời câu hỏi "tin này thuộc nhóm nào", lớp con phải tự viết.
 
-        Input: tin (TinTuyenDung).
-        Output: tên nhóm của tin.
+        Input: một tin.
+        Output: tên nhóm.
         """
 
     def chay(self, toi_thieu=10):
-        """Gom tin theo nhóm rồi tính số tin và lương từng nhóm.
+        """Chia tin vào các nhóm rồi tính số tin và lương của từng nhóm.
 
-        Input: toi_thieu (int) là số tin ít nhất để một nhóm được giữ lại.
-        Output: list các dict gồm nhom, so_tin, luong_trung_vi; nhóm nhiều tin
-            đứng trước.
+        Input: toi_thieu là số tin ít nhất, nhóm ít hơn thì bỏ vì lương tính
+            ra không đáng tin.
+        Output: list các dict nhom, so_tin, luong_trung_vi, nhóm đông tin nhất
+            đứng đầu.
         """
         cac_nhom = {}
         for t in self._ds_tin:
@@ -39,11 +40,10 @@ class ThongKe(ABC):
         )
 
     def _tong_hop(self, cac_nhom, toi_thieu):
-        """Tính kết quả từng nhóm và bỏ nhóm có quá ít tin.
+        """Tính từng nhóm xong thì loại nhóm quá ít tin.
 
-        Input: cac_nhom (dict) có khóa là tên nhóm, giá trị là list tin;
-            toi_thieu (int) là số tin ít nhất.
-        Output: các dict gồm nhom, so_tin, luong_trung_vi.
+        Input: cac_nhom là dict {tên nhóm: list tin}, toi_thieu như ở chay().
+        Output: các dict nhom, so_tin, luong_trung_vi, chưa sắp xếp.
         """
         kq = [
             {
@@ -57,10 +57,11 @@ class ThongKe(ABC):
 
     @staticmethod
     def _trung_vi(ds):
-        """Tính lương trung vị, chỉ xét tin có đủ hai mức lương.
+        """Tìm mức lương đứng giữa, ít bị vài tin lương quá cao kéo lệch.
 
-        Input: ds (list) là các tin trong một nhóm.
-        Output: int số tiền (đồng), hoặc None nếu không tin nào đủ hai mức.
+        Input: ds là các tin trong nhóm, tin thiếu một trong hai mức lương thì
+            bỏ qua.
+        Output: số tiền (đồng), hoặc None khi không còn tin nào để tính.
         """
         luong = sorted(
             (t.luong_min + t.luong_max) // 2
@@ -76,31 +77,31 @@ class ThongKe(ABC):
 
 
 class ThongKeTheoTinh(ThongKe):
-    """Thống kê tin theo tỉnh, thành phố."""
+    """Xem mỗi tỉnh có bao nhiêu tin, lương ra sao."""
 
     def nhom(self, tin):
-        """Chia nhóm theo tỉnh.
+        """Tin làm ở tỉnh nào thì vào nhóm đó.
 
-        Input: tin (TinTuyenDung).
-        Output: str tên tỉnh.
+        Input: một tin.
+        Output: tên tỉnh.
         """
         return tin.tinh.ten
 
 
 class ThongKeTheoNganh(ThongKe):
-    """Thống kê tin theo ngành nghề."""
+    """So sánh số tin và lương giữa các ngành."""
 
     def nhom(self, tin):
-        """Chia nhóm theo ngành.
+        """Lấy đúng ngành ghi ở tin, không gộp lên ngành cha.
 
-        Input: tin (TinTuyenDung).
-        Output: str tên ngành.
+        Input: một tin.
+        Output: tên ngành.
         """
         return tin.nganh.ten
 
 
 class ThongKeTheoKinhNghiem(ThongKe):
-    """Thống kê tin theo số năm kinh nghiệm yêu cầu."""
+    """Xem lương thay đổi thế nào theo số năm kinh nghiệm."""
 
     MOC = [
         (0, 'Không cần kinh nghiệm'),
@@ -110,10 +111,10 @@ class ThongKeTheoKinhNghiem(ThongKe):
     ]
 
     def nhom(self, tin):
-        """Chia nhóm theo các mốc kinh nghiệm trong MOC.
+        """Dò từ mốc thấp lên, gặp mốc đầu tiên đủ chứa thì dừng.
 
-        Input: tin (TinTuyenDung).
-        Output: str tên mốc kinh nghiệm.
+        Input: một tin, kinh nghiệm tính bằng tháng.
+        Output: tên mốc như "Trên 1 đến 3 năm", hoặc "Không nói rõ".
         """
         if tin.kinh_nghiem is None:
             return 'Không nói rõ'
@@ -124,36 +125,35 @@ class ThongKeTheoKinhNghiem(ThongKe):
 
 
 class ThongKeTheoNam(ThongKe):
-    """Thống kê tin theo năm đăng."""
+    """Xem số tin và lương qua từng năm đăng."""
 
     def nhom(self, tin):
-        """Chia nhóm theo năm.
+        """Tin đăng năm nào thì vào nhóm năm đó.
 
-        Input: tin (TinTuyenDung).
-        Output: int năm đăng tin.
+        Input: một tin.
+        Output: năm (int).
         """
         return tin.nam
 
 
 class ThongKeTheoKyNang(ThongKe):
-    """Thống kê lương theo kỹ năng, một tin có thể thuộc nhiều nhóm."""
+    """Xem kỹ năng nào được trả lương cao, một tin tính cho nhiều kỹ năng."""
 
     can_ky_nang = True
 
     def nhom(self, tin):
-        """Chia nhóm theo kỹ năng.
+        """Khác các lớp trên ở chỗ một tin thuộc nhiều nhóm cùng lúc.
 
-        Input: tin (TinTuyenDung).
-        Output: set tên các kỹ năng (str) của tin.
+        Input: một tin.
+        Output: set tên kỹ năng.
         """
         return tin.ten_ky_nang()
 
     def chay(self, toi_thieu=10):
-        """Gom tin theo từng kỹ năng, một tin rơi vào nhiều nhóm.
+        """Viết lại chay() vì mỗi tin phải bỏ vào mọi kỹ năng của nó.
 
-        Input: toi_thieu (int) là số tin ít nhất để một nhóm được giữ lại.
-        Output: list các dict gồm nhom, so_tin, luong_trung_vi; nhóm lương cao
-            đứng trước.
+        Input: toi_thieu là số tin ít nhất để giữ một kỹ năng.
+        Output: list dict như lớp cha, nhưng xếp theo lương cao trước.
         """
         cac_nhom = {}
         for t in self._ds_tin:

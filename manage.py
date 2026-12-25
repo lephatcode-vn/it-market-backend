@@ -5,10 +5,10 @@ import sys
 
 
 def main():
-    """Chạy lệnh quản trị của Django.
+    """Điểm bắt đầu khi gõ python manage.py ...
 
-    Input: các tham số gõ trên dòng lệnh (sys.argv).
-    Output: không trả về, chỉ thực hiện lệnh.
+    Input: lệnh và tham số gõ sau manage.py, lấy từ sys.argv.
+    Output: không trả về gì, chỉ chạy lệnh đó.
     """
     # cửa sổ lệnh Windows để mặc định thì in tiếng Việt bị lỗi
     sys.stdout.reconfigure(encoding='utf-8')

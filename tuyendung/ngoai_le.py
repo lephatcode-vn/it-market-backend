@@ -1,22 +1,22 @@
 class LoiNghiepVu(Exception):
-    """Lỗi do dữ liệu người dùng gửi lên, là lớp cha của các lỗi khác."""
+    """Lỗi do người dùng gửi sai, các lỗi bên dưới đều kế thừa từ đây."""
 
     ma = 400
 
 
 class ChuaDangNhap(LoiNghiepVu):
-    """Lỗi khi chưa đăng nhập hoặc token không dùng được."""
+    """Chưa đăng nhập, hoặc token sai hay hết hạn."""
 
     ma = 401
 
 
 class KhongCoQuyen(LoiNghiepVu):
-    """Lỗi khi đã đăng nhập nhưng vai trò không được phép."""
+    """Đăng nhập rồi nhưng vai trò không được làm việc này."""
 
     ma = 403
 
 
 class KhongTimThay(LoiNghiepVu):
-    """Lỗi khi không có dữ liệu được yêu cầu."""
+    """Thứ người dùng hỏi không có trong CSDL."""
 
     ma = 404

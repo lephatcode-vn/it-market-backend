@@ -5,49 +5,49 @@ from .tien_te import hien_thi_luong
 
 
 class TinhThanh(models.Model):
-    """Tỉnh, thành phố nơi làm việc của tin."""
+    """Tỉnh, thành phố nơi làm việc."""
 
     ten = models.CharField(max_length=50, unique=True)
 
     def __str__(self):
-        """Hiển thị đối tượng dưới dạng chữ, dùng ở trang admin.
+        """Để trang admin hiện tên tỉnh thay vì "TinhThanh object (1)".
 
-        Input: không có.
-        Output: str tên tỉnh.
+        Input: tỉnh đang xét.
+        Output: tên tỉnh (str).
         """
         return self.ten
 
 
 class CongTy(models.Model):
-    """Công ty đăng tin tuyển dụng."""
+    """Công ty đăng tin."""
 
     ten = models.CharField(max_length=300, unique=True)
 
     def __str__(self):
-        """Hiển thị đối tượng dưới dạng chữ, dùng ở trang admin.
+        """Trang admin gọi hàm này để biết hiện công ty bằng chữ gì.
 
-        Input: không có.
-        Output: str tên công ty.
+        Input: công ty đang xét.
+        Output: tên công ty (str).
         """
         return self.ten
 
 
 class KyNang(models.Model):
-    """Kỹ năng mà tin yêu cầu hoặc người dùng có."""
+    """Kỹ năng như Python, SQL, dùng chung cho tin và hồ sơ người dùng."""
 
     ten = models.CharField(max_length=50, unique=True)
 
     def __str__(self):
-        """Hiển thị đối tượng dưới dạng chữ, dùng ở trang admin.
+        """Hiện kỹ năng bằng tên của nó.
 
-        Input: không có.
-        Output: str tên kỹ năng.
+        Input: kỹ năng đang xét.
+        Output: tên kỹ năng (str).
         """
         return self.ten
 
 
 class NganhNghe(models.Model):
-    """Ngành nghề, trỏ về ngành cha để tạo thành cây nhiều cấp."""
+    """Một ngành trong cây ngành nghề, cha rỗng thì là gốc cây."""
 
     ten = models.CharField(max_length=100, unique=True)
     cha = models.ForeignKey(
@@ -59,28 +59,28 @@ class NganhNghe(models.Model):
     )
 
     def __str__(self):
-        """Hiển thị đối tượng dưới dạng chữ, dùng ở trang admin.
+        """Hiện ngành bằng tên, không kèm ngành cha.
 
-        Input: không có.
-        Output: str tên ngành.
+        Input: ngành đang xét.
+        Output: tên ngành (str).
         """
         return self.ten
 
     def dem_tin(self):
-        """Đếm số tin của ngành này và mọi ngành con.
+        """Đếm tin của ngành, cộng luôn tin nằm ở các ngành con cháu.
 
-        Input: không có.
-        Output: int số tin.
+        Input: ngành đang xét.
+        Output: tổng số tin (int).
         """
         return self.tins.count() + sum(
             c.dem_tin() for c in self.con.all()
         )
 
     def lay_ma(self):
-        """Lấy mã của ngành này và mọi ngành con.
+        """Gom mã của ngành và con cháu, để lọc ngành cha ra cả tin ngành con.
 
-        Input: không có.
-        Output: list các mã ngành (int).
+        Input: ngành đang xét.
+        Output: list mã ngành (int), mã của chính nó đứng đầu.
         """
         ma = [self.id]
         for c in self.con.all():
@@ -88,20 +88,20 @@ class NganhNghe(models.Model):
         return ma
 
     def duong_dan(self):
-        """Đi ngược lên cha để lấy đường dẫn của ngành.
+        """Lần ngược từ ngành này lên tới gốc.
 
-        Input: không có.
-        Output: list tên ngành (str) từ gốc xuống ngành này.
+        Input: ngành đang xét.
+        Output: list tên ngành, gốc đứng đầu, ngành này đứng cuối.
         """
         if self.cha is None:
             return [self.ten]
         return self.cha.duong_dan() + [self.ten]
 
     def to_dict(self):
-        """Đổi ngành và các ngành con thành dict để trả JSON.
+        """Đổi cả nhánh cây thành dict lồng nhau để trả JSON.
 
-        Input: không có.
-        Output: dict gồm id, ten, so_tin và con.
+        Input: ngành đang xét.
+        Output: dict có id, ten, so_tin và con (list các dict cùng kiểu).
         """
         return {
             'id': self.id,
@@ -112,23 +112,23 @@ class NganhNghe(models.Model):
 
 
 class QuanLyNguoiDung(UserManager):
-    """Quản lý việc tạo tài khoản, để superuser luôn là quản trị viên."""
+    """Lo việc tạo tài khoản, để superuser cũng gọi được API quản trị."""
 
     # createsuperuser không hỏi vai_tro, không gán ở đây thì tài khoản
     # vào được /admin/ nhưng gọi API quản trị lại bị 403
     def create_superuser(self, username, *args, **kwargs):
-        """Tạo superuser có sẵn vai trò quản trị viên.
+        """Tạo superuser như Django vẫn làm, gán thêm vai trò quản trị.
 
-        Input: username (str), args và kwargs là các trường còn lại như email,
-            password.
-        Output: NguoiDung vừa tạo.
+        Input: username (str), còn email, password... nằm trong args và
+            kwargs.
+        Output: tài khoản NguoiDung vừa tạo.
         """
         kwargs.setdefault('vai_tro', NguoiDung.QUAN_TRI)
         return super().create_superuser(username, *args, **kwargs)
 
 
 class NguoiDung(AbstractUser):
-    """Tài khoản người dùng, thêm họ tên, vai trò và kỹ năng."""
+    """Tài khoản đăng nhập, có thêm họ tên, vai trò và kỹ năng."""
 
     THANH_VIEN = 'thanh_vien'
     QUAN_TRI = 'quan_tri'
@@ -143,10 +143,10 @@ class NguoiDung(AbstractUser):
     objects = QuanLyNguoiDung()
 
     def to_dict(self):
-        """Đổi tài khoản thành dict để trả JSON.
+        """Lấy phần thông tin tài khoản được phép trả ra ngoài.
 
-        Input: không có.
-        Output: dict thông tin tài khoản, không có mật khẩu.
+        Input: tài khoản đang xét.
+        Output: dict có tên, vai trò, trạng thái, kỹ năng; không có mật khẩu.
         """
         return {
             'id': self.id,
@@ -159,7 +159,7 @@ class NguoiDung(AbstractUser):
 
 
 class TinTuyenDung(models.Model):
-    """Tin tuyển dụng, bảng chính của đồ án."""
+    """Tin tuyển dụng, bảng chính mà các API đều xoay quanh."""
 
     # mã trong bộ TiniX, tin thêm qua API thì để trống
     ma_goc = models.IntegerField(unique=True, null=True, blank=True)
@@ -179,7 +179,7 @@ class TinTuyenDung(models.Model):
     yeu_cau = models.TextField(blank=True)
 
     class Meta:
-        """Khai báo chỉ mục cho bảng tin."""
+        """Đánh chỉ mục cho hai kiểu sắp xếp hay dùng."""
 
         # có chỉ mục theo năm thì SQL Server không phải sắp xếp lại cả
         # bảng để lấy 10 tin mới nhất ở GET /api/tin/
@@ -194,28 +194,29 @@ class TinTuyenDung(models.Model):
     tap_ky_nang = None
 
     def __str__(self):
-        """Hiển thị đối tượng dưới dạng chữ, dùng ở trang admin.
+        """Hiện tin bằng tiêu đề.
 
-        Input: không có.
-        Output: str tiêu đề tin.
+        Input: tin đang xét.
+        Output: tiêu đề (str).
         """
         return self.tieu_de
 
     def ten_ky_nang(self):
-        """Lấy tên các kỹ năng của tin.
+        """Lấy tên kỹ năng tin yêu cầu, có sẵn thì khỏi hỏi lại CSDL.
 
-        Input: không có.
-        Output: set tên kỹ năng (str).
+        Input: tin đang xét.
+        Output: set tên kỹ năng, dùng set để tính phần chung cho tiện.
         """
         if self.tap_ky_nang is not None:
             return self.tap_ky_nang
         return {k.ten for k in self.ky_nangs.all()}
 
     def to_dict(self):
-        """Đổi tin thành dict để trả JSON.
+        """Rút gọn tin để hiện trong danh sách.
 
-        Input: không có.
-        Output: dict thông tin chính, không có mô tả và yêu cầu.
+        Input: tin đang xét.
+        Output: dict thông tin chính; mô tả và yêu cầu quá dài nên để riêng
+            cho API chi tiết.
         """
         return {
             'id': self.id,
@@ -234,57 +235,57 @@ class TinTuyenDung(models.Model):
 
 
 class TinKyNang(models.Model):
-    """Bảng nối, cho biết tin nào cần kỹ năng nào."""
+    """Bảng nối giữa tin và kỹ năng."""
 
     tin = models.ForeignKey(TinTuyenDung, on_delete=models.CASCADE)
     ky_nang = models.ForeignKey(KyNang, on_delete=models.CASCADE)
 
     class Meta:
-        """Không cho một kỹ năng lặp lại trong cùng một tin."""
+        """Mỗi kỹ năng chỉ được ghi một lần trong một tin."""
 
         unique_together = [('tin', 'ky_nang')]
 
     def __str__(self):
-        """Hiển thị đối tượng dưới dạng chữ, dùng ở trang admin.
+        """Ghép tin và kỹ năng lại cho dễ nhìn ở trang admin.
 
-        Input: không có.
-        Output: str gồm tên tin và tên kỹ năng.
+        Input: dòng nối đang xét.
+        Output: chuỗi dạng "tiêu đề tin - kỹ năng".
         """
         return f'{self.tin} - {self.ky_nang}'
 
 
 class TinDaLuu(models.Model):
-    """Tin mà người dùng đã lưu lại để xem sau."""
+    """Tin mà thành viên bấm lưu để xem lại."""
 
     nguoi_dung = models.ForeignKey(NguoiDung, on_delete=models.CASCADE)
     tin = models.ForeignKey(TinTuyenDung, on_delete=models.CASCADE)
     ngay_luu = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        """Không cho một người lưu cùng một tin hai lần."""
+        """Một người không lưu trùng một tin."""
 
         unique_together = [('nguoi_dung', 'tin')]
 
     def __str__(self):
-        """Hiển thị đối tượng dưới dạng chữ, dùng ở trang admin.
+        """Cho biết ai lưu tin nào.
 
-        Input: không có.
-        Output: str gồm tên người dùng và tên tin.
+        Input: lượt lưu đang xét.
+        Output: chuỗi dạng "tên đăng nhập lưu tiêu đề tin".
         """
         return f'{self.nguoi_dung} lưu {self.tin}'
 
 
 class LichSuTimKiem(models.Model):
-    """Từ khóa người dùng đã tìm, dùng cho lịch sử và thống kê."""
+    """Mỗi dòng là một lần thành viên tìm theo từ khóa."""
 
     nguoi_dung = models.ForeignKey(NguoiDung, on_delete=models.CASCADE)
     tu_khoa = models.CharField(max_length=200)
     thoi_gian = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        """Hiển thị đối tượng dưới dạng chữ, dùng ở trang admin.
+        """Hiện lần tìm bằng từ khóa đã gõ.
 
-        Input: không có.
-        Output: str từ khóa.
+        Input: lần tìm đang xét.
+        Output: từ khóa (str).
         """
         return self.tu_khoa

@@ -4,11 +4,11 @@ LUONG_TOI_DA = 1_000_000_000
 
 
 def doc_chuoi(gia_tri, ten, toi_da=None):
-    """Kiểm tra chuỗi người dùng gửi lên.
+    """Kiểm tra một ô chữ và cắt khoảng trắng thừa hai đầu.
 
-    Input: gia_tri là giá trị cần kiểm tra, ten (str) là tên trường để báo lỗi,
-        toi_da (int) là số ký tự tối đa, None là không giới hạn.
-    Output: str đã bỏ khoảng trắng hai đầu; rỗng, sai kiểu hoặc quá dài thì báo
+    Input: gia_tri lấy từ request, ten là tên trường để ghi vào câu báo lỗi,
+        toi_da là số ký tự tối đa (không truyền thì không giới hạn).
+    Output: chuỗi đã cắt gọn. Để trống, quá dài hoặc không phải chuỗi thì báo
         LoiNghiepVu.
     """
     if not isinstance(gia_tri, str) or not gia_tri.strip():
@@ -20,11 +20,11 @@ def doc_chuoi(gia_tri, ten, toi_da=None):
 
 
 def doc_so(gia_tri, ten, nho, lon):
-    """Kiểm tra số nguyên người dùng gửi lên.
+    """Đọc một số nguyên và xem có nằm trong khoảng cho phép không.
 
-    Input: gia_tri (int hoặc str, vì tham số trên URL luôn là chuỗi), ten (str)
-        là tên trường, nho và lon (int) là khoảng cho phép.
-    Output: int nằm trong khoảng; không đúng thì báo LoiNghiepVu.
+    Input: gia_tri là int hoặc str (tham số trên URL lúc nào cũng là chuỗi),
+        ten là tên trường, nho và lon là hai đầu của khoảng.
+    Output: số đã đổi sang int, không hợp lệ thì báo LoiNghiepVu.
     """
     loi = LoiNghiepVu(f'{ten} phải là số nguyên từ {nho} đến {lon}')
     # True cũng là int trong Python nên phải so đúng kiểu
@@ -40,19 +40,20 @@ def doc_so(gia_tri, ten, nho, lon):
 
 
 def doc_so_hoac_rong(gia_tri, ten, nho, lon):
-    """Giống doc_so nhưng cho phép bỏ trống.
+    """Như doc_so, nhưng dùng cho trường được phép để trống như lương.
 
-    Input: gia_tri (int, str hoặc None), ten (str), nho và lon (int).
-    Output: int nằm trong khoảng, hoặc None nếu gia_tri là None.
+    Input: giống doc_so, riêng gia_tri có thể là None.
+    Output: int, hoặc None nếu gia_tri là None.
     """
     return None if gia_tri is None else doc_so(gia_tri, ten, nho, lon)
 
 
 def doc_danh_sach(gia_tri, ten):
-    """Kiểm tra danh sách chuỗi người dùng gửi lên.
+    """Kiểm tra một danh sách chuỗi, ví dụ các kỹ năng trong hồ sơ.
 
-    Input: gia_tri là giá trị cần kiểm tra, ten (str) là tên trường.
-    Output: list các str; sai kiểu thì báo LoiNghiepVu.
+    Input: gia_tri lấy từ request, ten là tên trường.
+    Output: list chuỗi đã cắt gọn. Không phải list, hoặc có phần tử hỏng, thì
+        báo LoiNghiepVu.
     """
     if not isinstance(gia_tri, list):
         raise LoiNghiepVu(f'{ten} phải là một danh sách')
@@ -60,10 +61,10 @@ def doc_danh_sach(gia_tri, ten):
 
 
 def can_co(du_lieu, *cac_truong):
-    """Kiểm tra dữ liệu gửi lên có đủ trường bắt buộc.
+    """Bảo đảm người dùng gửi đủ các trường bắt buộc.
 
-    Input: du_lieu (dict), cac_truong là tên các trường phải có.
-    Output: không trả về; thiếu trường thì báo LoiNghiepVu.
+    Input: du_lieu là dict đọc từ JSON, theo sau là tên từng trường cần có.
+    Output: không trả về gì, thiếu thì báo LoiNghiepVu kèm tên trường thiếu.
     """
     thieu = [t for t in cac_truong if t not in du_lieu]
     if thieu:

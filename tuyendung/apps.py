@@ -2,6 +2,6 @@ from django.apps import AppConfig
 
 
 class TuyendungConfig(AppConfig):
-    """Khai báo ứng dụng tuyendung với Django."""
+    """Khai báo app tuyendung cho Django biết."""
 
     name = 'tuyendung'
