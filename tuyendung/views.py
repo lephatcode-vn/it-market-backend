@@ -699,9 +699,9 @@ class GoiYTin(ApiView):
         ung_vien = kem_ky_nang(
             lay_tin().filter(co_ky_nang(cua_toi))
         )
-        top = sorted(
-            ung_vien, key=lambda t: (-so_khop(t), -(t.luong_max or 0))
-        )[:5]
+        # tin chỉ ghi "Từ 20 triệu" thì xét theo luong_min
+        luong = lambda t: t.luong_max or t.luong_min or 0
+        top = sorted(ung_vien, key=lambda t: (-so_khop(t), -luong(t)))[:5]
         return self.tra_ve(
             [
                 t.to_dict() | {'khop': f'{so_khop(t)}/{len(cua_toi)}'}
