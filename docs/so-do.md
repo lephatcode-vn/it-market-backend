@@ -1,7 +1,7 @@
 # Sơ đồ
 
-Bốn sơ đồ lớp nằm trong [so-do-lop.mdj](so-do-lop.mdj), mở và sửa bằng StarUML 8.
-Ảnh trong thư mục `anh/` vẽ từ file đó, sửa sơ đồ thì thay ảnh theo. Sơ đồ CSDL
+Ảnh sơ đồ lớp nằm trong thư mục `anh/`, dùng lại cho báo cáo. File
+[so-do-lop.mdj](so-do-lop.mdj) là bản cùng nội dung, mở bằng StarUML 8. Sơ đồ CSDL
 viết bằng Mermaid, GitHub tự vẽ.
 
 ## CSDL
@@ -73,6 +73,10 @@ erDiagram
         datetimeoffset thoi_gian
     }
 ```
+
+## Toàn bộ sơ đồ lớp
+
+![Toàn bộ sơ đồ lớp](anh/so-do-lop-toan-bo.png)
 
 ## Các lớp model
 
