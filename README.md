@@ -92,7 +92,11 @@ tài khoản) rồi làm lại bước 4 từ lệnh `nap_du_lieu`.
 `luong_tu`, `sap_xep` (`moi` hoặc `luong`), `trang`.
 
 `luong_tu` lấy các tin có mức lương cao nhất từ số đó trở lên. Tin chỉ ghi
-lương tối thiểu ("Từ 20 triệu") thì so bằng mức tối thiểu.
+lương tối thiểu ("Từ 20 triệu") thì so bằng mức tối thiểu. `sap_xep=luong`
+cũng xếp theo cách này, lương cao đứng trước, tin không ghi lương nằm cuối.
+
+Lương luôn tính theo tháng. Lúc nạp dữ liệu, tin nào trong bài ghi rõ là lương
+năm thì được chia cho 12. Kinh nghiệm "Dưới 1 năm" được lưu là 0 tháng.
 
 Mật khẩu đăng ký phải có ít nhất 8 ký tự, không quá phổ biến, không toàn số và
 không gần giống tên đăng nhập.
