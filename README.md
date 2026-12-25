@@ -91,6 +91,9 @@ tài khoản) rồi làm lại bước 4 từ lệnh `nap_du_lieu`.
 `GET /api/tin/` nhận các tham số `tu_khoa`, `nganh` (mã ngành), `tinh`,
 `luong_tu`, `sap_xep` (`moi` hoặc `luong`), `trang`.
 
+`luong_tu` lấy các tin có mức lương cao nhất từ số đó trở lên. Tin chỉ ghi
+lương tối thiểu ("Từ 20 triệu") thì so bằng mức tối thiểu.
+
 Mật khẩu đăng ký phải có ít nhất 8 ký tự, không quá phổ biến, không toàn số và
 không gần giống tên đăng nhập.
 

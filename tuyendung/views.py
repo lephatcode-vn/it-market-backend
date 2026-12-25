@@ -337,7 +337,11 @@ class DanhSachTin(ApiView):
             q = q.filter(tinh__ten=g['tinh'])
         if g.get('luong_tu'):
             luong_tu = doc_so(g['luong_tu'], 'luong_tu', 0, LUONG_TOI_DA)
-            q = q.filter(luong_max__gte=luong_tu)
+            # tin ghi "Từ 20 triệu" không có luong_max, xét theo luong_min
+            q = q.filter(
+                Q(luong_max__gte=luong_tu)
+                | Q(luong_max=None, luong_min__gte=luong_tu)
+            )
         if g.get('tu_khoa', '').strip():
             tu_khoa = doc_chuoi(g['tu_khoa'], 'tu_khoa', 200)
             q = q.filter(

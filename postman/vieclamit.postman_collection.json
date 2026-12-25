@@ -959,6 +959,125 @@
           ]
         },
         {
+          "name": "Sửa tin thứ hai chỉ còn lương tối thiểu",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_quan_tri}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tin/{{ma_tin_hai}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                "{{ma_tin_hai}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"luong_min\": 900000000,\n  \"luong_max\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Lương hiển thị là Từ 900 triệu\", () => pm.expect(kq.luong_hien_thi === \"Từ 900 triệu đồng\").to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lọc lương ra cả tin chỉ có lương tối thiểu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin/?luong_tu=900000000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "luong_tu",
+                  "value": "900000000"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "const co = kq.ket_qua.some(t => t.id === pm.environment.get(\"ma_tin_hai\"));",
+                  "pm.test(\"Có tin thứ hai\", () => pm.expect(co).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lọc lương cao hơn mức tối thiểu của tin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin/?luong_tu=900000001",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "luong_tu",
+                  "value": "900000001"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "const co = kq.ket_qua.some(t => t.id === pm.environment.get(\"ma_tin_hai\"));",
+                  "pm.test(\"Không có tin thứ hai\", () => pm.expect(!co).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Sửa tiêu đề thành null",
           "request": {
             "method": "PUT",
