@@ -73,6 +73,97 @@ erDiagram
     }
 ```
 
+## Các lớp model
+
+Các model không có mũi tên kế thừa đều kế thừa `models.Model` của Django.
+
+```mermaid
+classDiagram
+    AbstractUser <|-- NguoiDung
+    UserManager <|-- QuanLyNguoiDung
+    NguoiDung ..> QuanLyNguoiDung : objects
+    CongTy "1" -- "*" TinTuyenDung
+    TinhThanh "1" -- "*" TinTuyenDung
+    NganhNghe "1" -- "*" TinTuyenDung
+    NganhNghe "0..1" -- "*" NganhNghe : cha
+    TinTuyenDung "1" -- "*" TinKyNang
+    KyNang "1" -- "*" TinKyNang
+    NguoiDung "*" -- "*" KyNang
+    NguoiDung "1" -- "*" TinDaLuu
+    TinTuyenDung "1" -- "*" TinDaLuu
+    NguoiDung "1" -- "*" LichSuTimKiem
+
+    class TinTuyenDung {
+        +ma_goc
+        +tieu_de
+        +cong_ty
+        +tinh
+        +nganh
+        +ky_nangs
+        +luong_min
+        +luong_max
+        +kinh_nghiem
+        +nam
+        +mo_ta
+        +yeu_cau
+        +tap_ky_nang
+        +\_\_str\_\_()
+        +ten_ky_nang()
+        +to_dict()
+    }
+    class CongTy {
+        +ten
+        +\_\_str\_\_()
+    }
+    class TinhThanh {
+        +ten
+        +\_\_str\_\_()
+    }
+    class KyNang {
+        +ten
+        +\_\_str\_\_()
+    }
+    class NganhNghe {
+        +ten
+        +cha
+        +\_\_str\_\_()
+        +dem_tin()
+        +lay_ma()
+        +duong_dan()
+        +to_dict()
+    }
+    class NguoiDung {
+        +THANH_VIEN$
+        +QUAN_TRI$
+        +VAI_TRO$
+        +objects$
+        +ho_ten
+        +vai_tro
+        +ky_nangs
+        +to_dict()
+    }
+    class QuanLyNguoiDung {
+        +create_superuser(username)
+    }
+    class TinKyNang {
+        +tin
+        +ky_nang
+        +\_\_str\_\_()
+    }
+    class TinDaLuu {
+        +nguoi_dung
+        +tin
+        +ngay_luu
+        +\_\_str\_\_()
+    }
+    class LichSuTimKiem {
+        +nguoi_dung
+        +tu_khoa
+        +thoi_gian
+        +\_\_str\_\_()
+    }
+```
+
 ## Các lớp API
 
 ```mermaid
@@ -82,6 +173,7 @@ classDiagram
         +dispatch(request)
         +tra_ve(dl, ma)
         +lay(model, ma)
+        +http_method_not_allowed(request)
         -_doc_token(request)
         -_doc_json(request)
     }
@@ -113,6 +205,8 @@ classDiagram
     class ThongKe {
         <<abstract>>
         +can_ky_nang
+        -_ds_tin
+        +\_\_init\_\_(ds_tin)
         +nhom(tin)*
         +chay(toi_thieu)
         -_tong_hop(cac_nhom, toi_thieu)
