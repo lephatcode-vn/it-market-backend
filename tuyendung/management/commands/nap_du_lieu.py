@@ -140,6 +140,13 @@ KY_NANG = {
 LUONG_THAP_NHAT = 1_000_000
 LUONG_CAO_NHAT = 300_000_000
 
+# VNPT hay ghi lương cả năm, chỉ phần quyền lợi mới nói rõ:
+# "Thu nhập: từ 450 đến 600 triệu đồng/năm"
+LUONG_NAM = re.compile(
+    r'(?:thu nhập|lương)[: ]*(?:từ )?(\d+)(?:\s*(?:-|–|đến)\s*\d+)?'
+    r'\s*triệu(?: đồng)?\s*/\s*năm'
+)
+
 
 def lay_he_so(x, so):
     """Tìm số cần nhân để đổi ra đồng, không rõ đơn vị thì trả None."""
@@ -152,7 +159,18 @@ def lay_he_so(x, so):
     return None
 
 
-def doc_luong(chu):
+def la_luong_nam(tin):
+    """Bài đăng có nói mức lương của tin là tính theo năm không."""
+    van_ban = f'{tin["job_description"]} {tin["benefits"]}'.lower()
+    # số phải trùng với ô lương, vì có bài ghi lương tháng ở ô lương
+    # rồi kể thêm tổng thu nhập năm
+    return any(
+        re.match(rf'{so}\D', tin['salary'])
+        for so in LUONG_NAM.findall(van_ban)
+    )
+
+
+def doc_luong(chu, theo_nam=False):
     x = chu.lower().strip()
     if re.search(r'/\s*(giờ|ngày|tuần)', x):
         return None, None
@@ -161,6 +179,9 @@ def doc_luong(chu):
     x = re.sub(r'(?<=\d)[.,](?=\d{3}\b)', '', x).replace(',', '.')
     so = [float(v) for v in re.findall(r'\d+(?:\.\d+)?', x)]
     he_so = lay_he_so(x, so) if so else None
+    if theo_nam:
+        # có tin chỉ ghi "200 - 500", trong bài mới nói là triệu
+        he_so = (he_so or 1_000_000) / 12
     if he_so is None:
         return None, None
     tien = [round(v * he_so) for v in so]
@@ -182,10 +203,11 @@ def doc_luong(chu):
 
 def doc_kinh_nghiem(chu):
     """Đổi ra tháng, ghi khoảng "2 - 5 năm" thì lấy mức thấp nhất."""
-    so = re.findall(r'\d+', chu)
-    if so:
-        return int(so[0]) * 12
-    return 0 if chu.strip().lower() == 'không' else None
+    x = chu.strip().lower()
+    if x == 'không' or x.startswith('dưới'):
+        return 0
+    so = re.findall(r'\d+', x)
+    return int(so[0]) * 12 if so else None
 
 
 def doc_nganh(tin):
@@ -281,7 +303,9 @@ class Command(BaseCommand):
         return self.cong_ty[khoa]
 
     def tao_tin(self, t):
-        luong_min, luong_max = doc_luong(t['salary'])
+        luong_min, luong_max = doc_luong(
+            t['salary'], la_luong_nam(t)
+        )
         return TinTuyenDung(
             ma_goc=t['id'],
             tieu_de=t['job_title'].strip(),
