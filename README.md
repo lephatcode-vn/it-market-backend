@@ -1,6 +1,6 @@
 # ViecLamIT – REST API tra cứu tin tuyển dụng ngành IT
 
-Đồ án Nhóm 36, môn Kỹ thuật lập trình Python. Viết bằng Django, dữ liệu lưu
+Đồ án Nhóm 1, môn Kỹ thuật lập trình Python. Viết bằng Django, dữ liệu lưu
 trên SQL Server, trả về JSON, không có giao diện.
 
 ## Cần có trên máy
