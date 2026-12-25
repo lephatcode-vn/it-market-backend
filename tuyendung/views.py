@@ -2,7 +2,9 @@ import json
 from functools import wraps
 
 from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
 from django.core import signing
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, Q
 from django.http import JsonResponse
@@ -171,6 +173,11 @@ class DangKy(ApiView):
         mat_khau = d['mat_khau']
         if not isinstance(mat_khau, str) or len(mat_khau) < 8:
             raise LoiNghiepVu('Mật khẩu phải có ít nhất 8 ký tự')
+        try:
+            # create_user không tự chạy AUTH_PASSWORD_VALIDATORS
+            validate_password(mat_khau, NguoiDung(username=ten))
+        except ValidationError as e:
+            raise LoiNghiepVu(' '.join(e.messages))
         if NguoiDung.objects.filter(username=ten).exists():
             raise LoiNghiepVu('Tên đăng nhập đã tồn tại')
         u = NguoiDung.objects.create_user(

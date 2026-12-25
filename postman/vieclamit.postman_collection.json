@@ -70,7 +70,8 @@
                 "exec": [
                   "// tên mới mỗi lần chạy để chạy lại nhiều lần không bị trùng",
                   "pm.environment.set(\"ten_thanh_vien\", \"thu_\" + Date.now());",
-                  "pm.environment.set(\"mat_khau_thanh_vien\", \"mk_\" + Date.now());"
+                  "// mật khẩu gần giống tên đăng nhập sẽ bị từ chối nên phải lấy ngẫu nhiên",
+                  "pm.environment.set(\"mat_khau_thanh_vien\", \"mk_\" + Math.random().toString(36).slice(2, 12));"
                 ]
               }
             },
@@ -157,6 +158,45 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng ký mật khẩu dễ đoán",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dang-ky/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dang-ky",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"{{ten_thanh_vien}}_2\",\n  \"mat_khau\": \"12345678\",\n  \"ho_ten\": \"Nguyễn Văn Thử\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 400\", () => pm.response.to.have.status(400));",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Báo mật khẩu quá phổ biến\", () => pm.expect(kq.loi.includes(\"quá phổ biến\")).to.be.true);"
                 ]
               }
             }

@@ -91,6 +91,9 @@ tài khoản) rồi làm lại bước 4 từ lệnh `nap_du_lieu`.
 `GET /api/tin/` nhận các tham số `tu_khoa`, `nganh` (mã ngành), `tinh`,
 `luong_tu`, `sap_xep` (`moi` hoặc `luong`), `trang`.
 
+Mật khẩu đăng ký phải có ít nhất 8 ký tự, không quá phổ biến, không toàn số và
+không gần giống tên đăng nhập.
+
 `<loai>` là `tinh`, `nganh`, `kinh-nghiem`, `nam` hoặc `ky-nang-luong`.
 
 Kỹ năng có dấu `#` thì trên URL phải viết là `%23`, ví dụ
