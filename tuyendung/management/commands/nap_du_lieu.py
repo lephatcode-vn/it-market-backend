@@ -149,7 +149,11 @@ LUONG_NAM = re.compile(
 
 
 def lay_he_so(x, so):
-    """Tìm số cần nhân để đổi ra đồng, không rõ đơn vị thì trả None."""
+    """Tìm số cần nhân để đổi lương ra đồng.
+
+    Input: x (str) là ô lương viết thường, so (list số) là các số trong ô đó.
+    Output: số cần nhân, hoặc None nếu không rõ đơn vị.
+    """
     if 'usd' in x or '$' in x:
         return settings.TY_GIA_USD
     if 'triệu' in x or re.search(r'\dtr', x):
@@ -160,7 +164,11 @@ def lay_he_so(x, so):
 
 
 def la_luong_nam(tin):
-    """Bài đăng có nói mức lương của tin là tính theo năm không."""
+    """Xem bài đăng có nói mức lương là tính theo năm không.
+
+    Input: tin (dict) là một tin trong file JSONL.
+    Output: True hoặc False.
+    """
     van_ban = f'{tin["job_description"]} {tin["benefits"]}'.lower()
     # số phải trùng với ô lương, vì có bài ghi lương tháng ở ô lương
     # rồi kể thêm tổng thu nhập năm
@@ -171,6 +179,12 @@ def la_luong_nam(tin):
 
 
 def doc_luong(chu, theo_nam=False):
+    """Đổi ô lương dạng chữ ra số tiền mỗi tháng.
+
+    Input: chu (str) là ô lương, theo_nam (bool) cho biết có phải lương năm.
+    Output: tuple (lương thấp nhất, lương cao nhất) tính bằng đồng, mức nào
+        không rõ thì là None.
+    """
     x = chu.lower().strip()
     if re.search(r'/\s*(giờ|ngày|tuần)', x):
         return None, None
@@ -202,7 +216,11 @@ def doc_luong(chu, theo_nam=False):
 
 
 def doc_kinh_nghiem(chu):
-    """Đổi ra tháng, ghi khoảng "2 - 5 năm" thì lấy mức thấp nhất."""
+    """Đổi ô kinh nghiệm dạng chữ ra số tháng.
+
+    Input: chu (str), ví dụ "2 - 5 năm".
+    Output: int số tháng, ghi khoảng thì lấy mức thấp nhất; không rõ thì None.
+    """
     x = chu.strip().lower()
     if x == 'không' or x.startswith('dưới'):
         return 0
@@ -211,6 +229,11 @@ def doc_kinh_nghiem(chu):
 
 
 def doc_nganh(tin):
+    """Xếp tin vào một ngành trong CAY_NGANH.
+
+    Input: tin (dict) là một tin trong file JSONL.
+    Output: str tên ngành, không khớp ngành nào thì là "Khác".
+    """
     goc = (tin['job_industry'] or '').lower()
     if 'phần mềm' not in goc:
         if 'viễn thông' in goc:
@@ -225,6 +248,11 @@ def doc_nganh(tin):
 
 
 def doc_tinh(chu):
+    """Tìm tỉnh trong ô địa điểm.
+
+    Input: chu (str) là ô địa điểm.
+    Output: str tên tỉnh, hoặc "Nhiều nơi", "Tỉnh khác".
+    """
     khop = [t for t, mau in TINH.items() if re.search(mau, chu.lower())]
     if len(khop) == 1:
         return khop[0]
@@ -232,6 +260,11 @@ def doc_tinh(chu):
 
 
 def doc_ky_nang(tin):
+    """Tìm các kỹ năng được nhắc tới trong tin.
+
+    Input: tin (dict) là một tin trong file JSONL.
+    Output: list tên kỹ năng (str).
+    """
     van_ban = ' '.join(
         tin[cot] or ''
         for cot in ('job_title', 'job_description', 'requirements')
@@ -240,12 +273,22 @@ def doc_ky_nang(tin):
 
 
 def tao_cay(nhanh, cha=None):
+    """Lưu cây ngành nghề vào CSDL bằng đệ quy.
+
+    Input: nhanh (dict) có khóa là tên ngành, giá trị là các ngành con; cha
+        (NganhNghe) là ngành cha, None nếu là gốc.
+    Output: không trả về, chỉ tạo các dòng NganhNghe.
+    """
     for ten, con in nhanh.items():
         tao_cay(con, NganhNghe.objects.create(ten=ten, cha=cha))
 
 
 def doc_file(duong_dan):
-    """Đọc file JSONL, bỏ các tin không có tiêu đề."""
+    """Đọc file dữ liệu JSONL.
+
+    Input: duong_dan (str) là đường dẫn tới file.
+    Output: list các tin (dict), đã bỏ tin không có tiêu đề.
+    """
     with open(duong_dan, encoding='utf-8') as f:
         # vài tin gõ dấu kiểu tổ hợp, nhìn giống nhau nhưng RegEx
         # không khớp nên phải đưa hết về một kiểu
@@ -254,13 +297,26 @@ def doc_file(duong_dan):
 
 
 class Command(BaseCommand):
+    """Lệnh nap_du_lieu, đọc file TiniX, làm sạch rồi lưu vào CSDL."""
+
     help = 'Nạp tin tuyển dụng từ file tinix_it.jsonl vào CSDL'
 
     def add_arguments(self, parser):
+        """Khai báo tham số của lệnh.
+
+        Input: parser là bộ đọc tham số dòng lệnh của Django.
+        Output: không trả về, chỉ thêm tham số file.
+        """
         parser.add_argument('file')
 
     @transaction.atomic
     def handle(self, *args, **options):
+        """Nạp toàn bộ tin, lỗi giữa chừng thì không lưu gì.
+
+        Input: options (dict), trong đó file là đường dẫn file JSONL.
+        Output: không trả về, in ra số dòng đã nạp; CSDL đã có dữ liệu hoặc
+            không thấy file thì báo CommandError.
+        """
         if NganhNghe.objects.exists():
             raise CommandError(
                 'CSDL đã có dữ liệu. Muốn nạp lại thì chạy '
@@ -296,6 +352,11 @@ class Command(BaseCommand):
         )
 
     def lay_cong_ty(self, ten):
+        """Lấy công ty theo tên, chưa có thì tạo mới.
+
+        Input: ten (str) là tên công ty.
+        Output: CongTy tương ứng, không phân biệt hoa thường.
+        """
         # cùng một công ty mà tin viết hoa, tin viết thường
         khoa = ten.lower()
         if khoa not in self.cong_ty:
@@ -303,6 +364,11 @@ class Command(BaseCommand):
         return self.cong_ty[khoa]
 
     def tao_tin(self, t):
+        """Đổi một tin trong file thành đối tượng model.
+
+        Input: t (dict) là một tin trong file JSONL.
+        Output: TinTuyenDung chưa lưu vào CSDL.
+        """
         luong_min, luong_max = doc_luong(
             t['salary'], la_luong_nam(t)
         )

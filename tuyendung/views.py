@@ -47,11 +47,27 @@ MOT_NGAY = 86400
 
 
 def yeu_cau(*vai_tro):
-    """Bắt đăng nhập, có truyền vai trò thì kiểm tra thêm vai trò."""
+    """Tạo decorator bắt đăng nhập và kiểm tra vai trò.
+
+    Input: vai_tro là các vai trò được phép, bỏ trống thì chỉ cần đăng nhập.
+    Output: decorator để gắn lên các hàm get, post, put, delete.
+    """
 
     def boc(ham):
+        """Bọc thêm bước kiểm tra quyền quanh một hàm.
+
+        Input: ham là hàm xử lý request của view.
+        Output: hàm mới có kiểm tra quyền trước khi chạy ham.
+        """
+
         @wraps(ham)
         def kiem_tra(self, request, *args, **kwargs):
+            """Kiểm tra quyền rồi mới chạy hàm gốc.
+
+            Input: request, args và kwargs được chuyển nguyên cho hàm gốc.
+            Output: kết quả của hàm gốc; không đủ quyền thì báo ChuaDangNhap
+                hoặc KhongCoQuyen.
+            """
             if not request.nguoi_dung:
                 raise ChuaDangNhap('Bạn cần đăng nhập')
             if vai_tro and request.nguoi_dung.vai_tro not in vai_tro:
@@ -66,7 +82,14 @@ def yeu_cau(*vai_tro):
 # Postman không gửi kèm CSRF token nên phải tắt kiểm tra này
 @method_decorator(csrf_exempt, name='dispatch')
 class ApiView(View):
+    """Lớp cha của mọi API, lo đọc token, đọc JSON và trả lỗi."""
+
     def dispatch(self, request, *args, **kwargs):
+        """Đọc token, JSON rồi gọi hàm xử lý và bắt lỗi chung.
+
+        Input: request, args và kwargs lấy từ URL.
+        Output: JsonResponse là kết quả của API hoặc thông báo lỗi.
+        """
         try:
             request.nguoi_dung = self._doc_token(request)
             request.du_lieu = self._doc_json(request)
@@ -79,11 +102,22 @@ class ApiView(View):
             )
 
     def http_method_not_allowed(self, request, *args, **kwargs):
+        """Trả lỗi khi API không hỗ trợ phương thức được gọi.
+
+        Input: request, args và kwargs lấy từ URL.
+        Output: JsonResponse báo lỗi, mã 405.
+        """
         return self.tra_ve(
             {'loi': f'Đường dẫn này không hỗ trợ {request.method}'}, 405
         )
 
     def _doc_token(self, request):
+        """Tìm người dùng từ token trong header Authorization.
+
+        Input: request có thể kèm header Authorization.
+        Output: NguoiDung, hoặc None nếu không gửi token; token sai hoặc hết
+            hạn thì báo ChuaDangNhap.
+        """
         token = request.headers.get('Authorization', '')
         token = token.removeprefix('Bearer ').strip()
         if not token:
@@ -95,12 +129,22 @@ class ApiView(View):
             raise ChuaDangNhap('Token không hợp lệ hoặc đã hết hạn')
 
     def _doc_json(self, request):
+        """Đọc phần thân JSON của request.
+
+        Input: request có thân là một đối tượng JSON hoặc để trống.
+        Output: dict dữ liệu gửi lên; không phải đối tượng thì báo LoiNghiepVu.
+        """
         du_lieu = json.loads(request.body or '{}')
         if not isinstance(du_lieu, dict):
             raise LoiNghiepVu('Dữ liệu gửi lên phải là một đối tượng JSON')
         return du_lieu
 
     def tra_ve(self, dl, ma=200):
+        """Tạo phản hồi JSON, giữ nguyên tiếng Việt có dấu.
+
+        Input: dl (dict hoặc list) là dữ liệu trả về, ma (int) là mã HTTP.
+        Output: JsonResponse.
+        """
         return JsonResponse(
             dl,
             status=ma,
@@ -109,6 +153,11 @@ class ApiView(View):
         )
 
     def lay(self, model, ma):
+        """Lấy một đối tượng theo mã.
+
+        Input: model là lớp model, ma (int) là mã cần tìm.
+        Output: đối tượng tìm được; không có thì báo KhongTimThay.
+        """
         try:
             return model.objects.get(id=ma)
         except model.DoesNotExist:
@@ -116,7 +165,11 @@ class ApiView(View):
 
 
 def tim_ky_nang(ds_ten):
-    """Đổi danh sách tên thành các KyNang, không phân biệt hoa thường."""
+    """Tìm kỹ năng theo tên, không phân biệt hoa thường.
+
+    Input: ds_ten (list) là các tên kỹ năng.
+    Output: list các KyNang; có tên lạ thì báo LoiNghiepVu.
+    """
     tat_ca = {k.ten.lower(): k for k in KyNang.objects.all()}
     la = [t for t in ds_ten if t.lower() not in tat_ca]
     if la:
@@ -125,6 +178,11 @@ def tim_ky_nang(ds_ten):
 
 
 def lay_tin():
+    """Tạo truy vấn tin kèm sẵn công ty, tỉnh và ngành.
+
+    Input: không có.
+    Output: QuerySet các TinTuyenDung.
+    """
     # mô tả và yêu cầu rất dài, chỉ API chi tiết mới cần
     return TinTuyenDung.objects.select_related(
         'cong_ty', 'tinh', 'nganh'
@@ -132,7 +190,11 @@ def lay_tin():
 
 
 def co_ky_nang(ds_ten):
-    """Điều kiện lọc: tin có ít nhất một kỹ năng trong danh sách."""
+    """Tạo điều kiện lọc tin có ít nhất một kỹ năng trong danh sách.
+
+    Input: ds_ten (list hoặc set) là các tên kỹ năng.
+    Output: Q để đưa vào filter().
+    """
     # lọc thẳng qua ky_nangs thì một tin bị lặp nhiều dòng, phải thêm
     # distinct() và SQL Server chạy rất chậm
     noi = TinKyNang.objects.filter(ky_nang__ten__in=ds_ten)
@@ -140,7 +202,11 @@ def co_ky_nang(ds_ten):
 
 
 def kem_ky_nang(ds_tin):
-    """Lấy sẵn kỹ năng cho cả danh sách tin bằng một câu truy vấn."""
+    """Lấy sẵn kỹ năng cho cả danh sách tin bằng một câu truy vấn.
+
+    Input: ds_tin là QuerySet hoặc list các TinTuyenDung.
+    Output: list các tin, đã điền tap_ky_nang.
+    """
     # prefetch_related gửi kèm mã của từng tin, vài nghìn tin thì
     # SQL Server chạy mất hơn 20 giây
     bang = {}
@@ -154,7 +220,11 @@ def kem_ky_nang(ds_tin):
 
 
 def dem_ky_nang(ds_tin, bo_qua):
-    """Đếm số tin nhắc tới từng kỹ năng, trừ các kỹ năng trong bo_qua."""
+    """Đếm số tin nhắc tới từng kỹ năng.
+
+    Input: ds_tin (list) là các tin, bo_qua (set) là tên kỹ năng không đếm.
+    Output: list các tuple (tên kỹ năng, số tin), nhiều tin đứng trước.
+    """
     dem = {}
     for t in ds_tin:
         for ten in t.ten_ky_nang() - bo_qua:
@@ -166,7 +236,14 @@ def dem_ky_nang(ds_tin, bo_qua):
 
 
 class DangKy(ApiView):
+    """API đăng ký tài khoản thành viên."""
+
     def post(self, request):
+        """Tạo tài khoản mới.
+
+        Input: request có JSON gồm ten_dang_nhap, mat_khau, ho_ten.
+        Output: JsonResponse thông tin tài khoản, mã 201.
+        """
         d = request.du_lieu
         can_co(d, 'ten_dang_nhap', 'mat_khau', 'ho_ten')
         ten = doc_chuoi(d['ten_dang_nhap'], 'ten_dang_nhap', 150)
@@ -188,7 +265,14 @@ class DangKy(ApiView):
 
 
 class DangNhap(ApiView):
+    """API đăng nhập để lấy token."""
+
     def post(self, request):
+        """Kiểm tra tài khoản và cấp token.
+
+        Input: request có JSON gồm ten_dang_nhap, mat_khau.
+        Output: JsonResponse gồm token và vai_tro.
+        """
         d = request.du_lieu
         can_co(d, 'ten_dang_nhap', 'mat_khau')
         doc_chuoi(d['mat_khau'], 'mat_khau')
@@ -204,12 +288,25 @@ class DangNhap(ApiView):
 
 
 class HoSo(ApiView):
+    """API xem và sửa hồ sơ của người đang đăng nhập."""
+
     @yeu_cau()
     def get(self, request):
+        """Xem hồ sơ của mình.
+
+        Input: request không cần tham số.
+        Output: JsonResponse thông tin tài khoản.
+        """
         return self.tra_ve(request.nguoi_dung.to_dict())
 
     @yeu_cau()
     def put(self, request):
+        """Sửa họ tên, kỹ năng của mình.
+
+        Input: request có JSON gồm ho_ten, ky_nang, gửi trường nào sửa trường
+            đó.
+        Output: JsonResponse thông tin tài khoản sau khi sửa.
+        """
         u, d = request.nguoi_dung, request.du_lieu
         if 'ho_ten' in d:
             u.ho_ten = doc_chuoi(d['ho_ten'], 'ho_ten', 100)
@@ -222,8 +319,15 @@ class HoSo(ApiView):
 
 
 class DanhSachNguoiDung(ApiView):
+    """API để quản trị viên xem mọi tài khoản."""
+
     @yeu_cau(NguoiDung.QUAN_TRI)
     def get(self, request):
+        """Xem danh sách tài khoản.
+
+        Input: request không cần tham số.
+        Output: JsonResponse danh sách tài khoản.
+        """
         ds = NguoiDung.objects.order_by('id')
         return self.tra_ve(
             [u.to_dict() for u in ds.prefetch_related('ky_nangs')]
@@ -231,8 +335,16 @@ class DanhSachNguoiDung(ApiView):
 
 
 class ChiTietNguoiDung(ApiView):
+    """API để quản trị viên đổi vai trò, khóa hoặc mở tài khoản."""
+
     @yeu_cau(NguoiDung.QUAN_TRI)
     def put(self, request, ma):
+        """Sửa vai trò và trạng thái của một tài khoản.
+
+        Input: request có JSON gồm vai_tro, hoat_dong (không bắt buộc); ma
+            (int) là mã tài khoản.
+        Output: JsonResponse thông tin tài khoản sau khi sửa.
+        """
         u, d = self.lay(NguoiDung, ma), request.du_lieu
         vai_tro = d.get('vai_tro', u.vai_tro)
         hoat_dong = d.get('hoat_dong', u.is_active)
@@ -251,6 +363,11 @@ class ChiTietNguoiDung(ApiView):
 
 
 def lay_tinh(ten):
+    """Tìm tỉnh theo tên.
+
+    Input: ten (str) là tên tỉnh.
+    Output: TinhThanh; không có thì báo LoiNghiepVu kèm các tỉnh hiện có.
+    """
     tinh = TinhThanh.objects.filter(ten=doc_chuoi(ten, 'tinh')).first()
     if not tinh:
         co = ', '.join(t.ten for t in TinhThanh.objects.all())
@@ -259,6 +376,11 @@ def lay_tinh(ten):
 
 
 def lay_nganh(ma):
+    """Tìm ngành theo mã.
+
+    Input: ma (int) là mã ngành.
+    Output: NganhNghe; không có thì báo LoiNghiepVu.
+    """
     if type(ma) is int:
         nganh = NganhNghe.objects.filter(id=ma).first()
         if nganh:
@@ -267,6 +389,11 @@ def lay_nganh(ma):
 
 
 def lay_cong_ty(ten):
+    """Lấy công ty theo tên, chưa có thì tạo mới.
+
+    Input: ten (str) là tên công ty.
+    Output: CongTy tương ứng.
+    """
     ten = doc_chuoi(ten, 'cong_ty', 300)
     return CongTy.objects.get_or_create(ten=ten)[0]
 
@@ -293,7 +420,12 @@ DOC_TRUONG = {
 # lỗi giữa chừng thì bỏ hết, không để lại công ty hay tin làm dở
 @transaction.atomic
 def ghi_tin(tin, d):
-    """Gán các trường có gửi lên vào tin rồi lưu, dùng cho cả thêm và sửa."""
+    """Gán các trường có gửi lên vào tin rồi lưu, dùng cho cả thêm và sửa.
+
+    Input: tin (TinTuyenDung), d (dict) là dữ liệu gửi lên.
+    Output: không trả về, tin được lưu vào CSDL; dữ liệu sai thì báo
+        LoiNghiepVu.
+    """
     for truong, doc in DOC_TRUONG.items():
         if truong in d:
             setattr(tin, truong, doc(d[truong]))
@@ -307,6 +439,8 @@ def ghi_tin(tin, d):
 
 
 class DanhSachTin(ApiView):
+    """API tìm kiếm, lọc, sắp xếp tin và thêm tin mới."""
+
     # tin ghi "Từ 20 triệu" không có luong_max thì xếp theo luong_min
     SAP_XEP = {
         'moi': '-nam',
@@ -315,6 +449,12 @@ class DanhSachTin(ApiView):
     MOI_TRANG = 10
 
     def get(self, request):
+        """Xem một trang tin theo bộ lọc.
+
+        Input: request có các tham số URL sap_xep, trang và các tham số lọc của
+            hàm loc.
+        Output: JsonResponse gồm tong, trang, ket_qua.
+        """
         g = request.GET
         sap_xep = g.get('sap_xep', 'moi')
         if sap_xep not in self.SAP_XEP:
@@ -333,6 +473,12 @@ class DanhSachTin(ApiView):
         )
 
     def loc(self, request):
+        """Lọc tin và ghi lại từ khóa nếu đã đăng nhập.
+
+        Input: request có các tham số URL nganh, tinh, luong_tu, tu_khoa, đều
+            không bắt buộc.
+        Output: QuerySet các tin khớp bộ lọc.
+        """
         g = request.GET
         q = lay_tin()
         if g.get('nganh'):
@@ -360,6 +506,11 @@ class DanhSachTin(ApiView):
 
     @yeu_cau(NguoiDung.QUAN_TRI)
     def post(self, request):
+        """Thêm tin mới, chỉ dành cho quản trị viên.
+
+        Input: request có JSON là các trường của tin.
+        Output: JsonResponse chi tiết tin vừa thêm, mã 201.
+        """
         d = request.du_lieu
         can_co(d, 'tieu_de', 'mo_ta', 'nam', 'cong_ty', 'tinh', 'nganh')
         tin = TinTuyenDung()
@@ -368,6 +519,11 @@ class DanhSachTin(ApiView):
 
 
 def chi_tiet(tin):
+    """Đổi tin thành dict đầy đủ, có cả kỹ năng, mô tả, yêu cầu.
+
+    Input: tin (TinTuyenDung).
+    Output: dict chi tiết của tin.
+    """
     return tin.to_dict() | {
         'ky_nang': sorted(tin.ten_ky_nang()),
         'mo_ta': tin.mo_ta,
@@ -376,29 +532,59 @@ def chi_tiet(tin):
 
 
 class ChiTietTin(ApiView):
+    """API xem, sửa, xóa một tin."""
+
     def get(self, request, ma):
+        """Xem chi tiết một tin.
+
+        Input: request, ma (int) là mã tin.
+        Output: JsonResponse chi tiết tin.
+        """
         return self.tra_ve(chi_tiet(self.lay(TinTuyenDung, ma)))
 
     @yeu_cau(NguoiDung.QUAN_TRI)
     def put(self, request, ma):
+        """Sửa tin, chỉ dành cho quản trị viên.
+
+        Input: request có JSON là các trường cần sửa; ma (int) là mã tin.
+        Output: JsonResponse chi tiết tin sau khi sửa.
+        """
         tin = self.lay(TinTuyenDung, ma)
         ghi_tin(tin, request.du_lieu)
         return self.tra_ve(chi_tiet(tin))
 
     @yeu_cau(NguoiDung.QUAN_TRI)
     def delete(self, request, ma):
+        """Xóa tin, chỉ dành cho quản trị viên.
+
+        Input: request, ma (int) là mã tin.
+        Output: JsonResponse thông báo đã xóa.
+        """
         self.lay(TinTuyenDung, ma).delete()
         return self.tra_ve({'thong_bao': 'Đã xóa tin'})
 
 
 class TinTuongTu(ApiView):
+    """API tìm các tin có kỹ năng giống một tin cho trước."""
+
     def get(self, request, ma):
+        """Tìm 3 tin giống nhất.
+
+        Input: request, ma (int) là mã tin gốc.
+        Output: JsonResponse gồm tin_goc, ky_nang, tuong_tu.
+        """
         goc = self.lay(TinTuyenDung, ma)
         a = goc.ten_ky_nang()
         if not a:
             raise LoiNghiepVu('Tin này chưa có kỹ năng để so sánh')
 
         def do_giong(t):
+            """Tính độ giống giữa một tin và tin gốc.
+
+            Input: t (TinTuyenDung) là tin cần so.
+            Output: float từ 0 đến 1, bằng số kỹ năng chung chia cho tổng số kỹ
+                năng của hai tin.
+            """
             b = t.ten_ky_nang()
             return len(a & b) / len(a | b)
 
@@ -419,7 +605,14 @@ class TinTuongTu(ApiView):
 
 
 class CayNganh(ApiView):
+    """API xem cây ngành nghề."""
+
     def get(self, request):
+        """Xem cây ngành từ gốc.
+
+        Input: request không cần tham số.
+        Output: JsonResponse cây ngành kèm số tin từng ngành.
+        """
         goc = NganhNghe.objects.filter(cha=None).first()
         if not goc:
             raise KhongTimThay('Chưa nạp dữ liệu ngành nghề')
@@ -430,8 +623,15 @@ class CayNganh(ApiView):
 
 
 class TinDaLuuView(ApiView):
+    """API xem và lưu tin của thành viên."""
+
     @yeu_cau()
     def get(self, request):
+        """Xem các tin đã lưu.
+
+        Input: request không cần tham số.
+        Output: JsonResponse danh sách tin, mới lưu đứng trước.
+        """
         ds = (
             lay_tin()
             .filter(tindaluu__nguoi_dung=request.nguoi_dung)
@@ -441,6 +641,11 @@ class TinDaLuuView(ApiView):
 
     @yeu_cau()
     def post(self, request):
+        """Lưu một tin.
+
+        Input: request có JSON gồm tin là mã tin.
+        Output: JsonResponse thông báo, mã 201 nếu vừa lưu, 200 nếu đã có.
+        """
         can_co(request.du_lieu, 'tin')
         ma = doc_so(request.du_lieu['tin'], 'tin', 1, 2**31)
         _, moi = TinDaLuu.objects.get_or_create(
@@ -452,8 +657,15 @@ class TinDaLuuView(ApiView):
 
 
 class LichSu(ApiView):
+    """API xem lịch sử tìm kiếm của thành viên."""
+
     @yeu_cau()
     def get(self, request):
+        """Xem 20 lần tìm gần nhất.
+
+        Input: request không cần tham số.
+        Output: JsonResponse danh sách gồm tu_khoa, thoi_gian.
+        """
         ds = LichSuTimKiem.objects.filter(nguoi_dung=request.nguoi_dung)
         return self.tra_ve(
             [
@@ -464,8 +676,15 @@ class LichSu(ApiView):
 
 
 class GoiYTin(ApiView):
+    """API gợi ý tin hợp với kỹ năng của thành viên."""
+
     @yeu_cau()
     def get(self, request):
+        """Tìm 5 tin khớp nhiều kỹ năng nhất.
+
+        Input: request không cần tham số.
+        Output: JsonResponse danh sách tin kèm khop, ví dụ "3/4".
+        """
         cua_toi = {k.ten for k in request.nguoi_dung.ky_nangs.all()}
         if not cua_toi:
             raise LoiNghiepVu('Hãy khai báo kỹ năng trong hồ sơ trước')
@@ -485,8 +704,15 @@ class GoiYTin(ApiView):
 
 
 class KyNangConThieu(ApiView):
+    """API cho thành viên biết nên học thêm kỹ năng gì để theo một ngành."""
+
     @yeu_cau()
     def get(self, request, ma):
+        """Tìm 5 kỹ năng ngành cần nhiều nhất mà mình chưa có.
+
+        Input: request, ma (int) là mã ngành.
+        Output: JsonResponse gồm nganh, da_co, nen_hoc_them.
+        """
         nganh = self.lay(NganhNghe, ma)
         cua_toi = {k.ten for k in request.nguoi_dung.ky_nangs.all()}
         ds = kem_ky_nang(
@@ -510,7 +736,14 @@ class KyNangConThieu(ApiView):
 
 
 class ThongKeKyNang(ApiView):
+    """API xếp hạng kỹ năng được nhiều tin yêu cầu."""
+
     def get(self, request):
+        """Xem các kỹ năng được cần nhiều nhất.
+
+        Input: request có tham số URL top (1 đến 100, mặc định 5).
+        Output: JsonResponse danh sách gồm ten, so_tin.
+        """
         top = doc_so(request.GET.get('top', 5), 'top', 1, 100)
         ds = KyNang.objects.annotate(so_tin=Count('tinkynang'))
         return self.tra_ve(
@@ -519,7 +752,14 @@ class ThongKeKyNang(ApiView):
 
 
 class KyNangDiKem(ApiView):
+    """API tìm các kỹ năng hay đi cùng một kỹ năng."""
+
     def get(self, request, ten):
+        """Tìm 5 kỹ năng hay đi kèm nhất.
+
+        Input: request, ten (str) là tên kỹ năng.
+        Output: JsonResponse gồm ky_nang, so_tin, di_kem.
+        """
         goc = KyNang.objects.filter(ten__iexact=ten).first()
         if not goc:
             raise KhongTimThay(f'Không có kỹ năng {ten}')
@@ -539,8 +779,15 @@ class KyNangDiKem(ApiView):
 
 
 class TuKhoaPhoBien(ApiView):
+    """API để quản trị viên xem từ khóa được tìm nhiều."""
+
     @yeu_cau(NguoiDung.QUAN_TRI)
     def get(self, request):
+        """Xem 10 từ khóa được tìm nhiều nhất.
+
+        Input: request không cần tham số.
+        Output: JsonResponse danh sách gồm tu_khoa, so_lan.
+        """
         ds = LichSuTimKiem.objects.values('tu_khoa').annotate(
             so_lan=Count('id')
         )
@@ -548,7 +795,14 @@ class TuKhoaPhoBien(ApiView):
 
 
 class ThongKeView(ApiView):
+    """API thống kê tin theo tỉnh, ngành, kinh nghiệm, năm hoặc kỹ năng."""
+
     def get(self, request, loai):
+        """Chạy một kiểu thống kê.
+
+        Input: request, loai (str) là một khóa trong LOAI_THONG_KE.
+        Output: JsonResponse danh sách gồm nhom, so_tin, luong_trung_vi.
+        """
         if loai not in LOAI_THONG_KE:
             raise KhongTimThay(f'Không có kiểu thống kê {loai}')
         lop = LOAI_THONG_KE[loai]
@@ -564,9 +818,16 @@ class ThongKeView(ApiView):
 
 
 class DanhSachApi(ApiView):
+    """API liệt kê mọi đường dẫn của hệ thống."""
+
     PHUONG_THUC = ('get', 'post', 'put', 'delete')
 
     def get(self, request):
+        """Xem danh sách API.
+
+        Input: request không cần tham số.
+        Output: JsonResponse danh sách gồm duong_dan, phuong_thuc.
+        """
         # import ở đây vì urls.py cũng import views.py
         from .urls import urlpatterns
 

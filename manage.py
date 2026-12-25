@@ -5,7 +5,11 @@ import sys
 
 
 def main():
-    """Run administrative tasks."""
+    """Chạy lệnh quản trị của Django.
+
+    Input: các tham số gõ trên dòng lệnh (sys.argv).
+    Output: không trả về, chỉ thực hiện lệnh.
+    """
     # cửa sổ lệnh Windows để mặc định thì in tiếng Việt bị lỗi
     sys.stdout.reconfigure(encoding='utf-8')
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'vieclamit.settings')

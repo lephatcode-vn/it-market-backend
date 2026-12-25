@@ -35,6 +35,8 @@ for model in (
 # tài khoản cần UserAdmin để mật khẩu nhập trong trang admin được băm
 @admin.register(NguoiDung)
 class NguoiDungAdmin(UserAdmin):
+    """Cấu hình trang admin cho tài khoản, thêm họ tên, vai trò và kỹ năng."""
+
     list_display = ('username', 'ho_ten', 'vai_tro', 'is_active')
     fieldsets = UserAdmin.fieldsets + (
         ('Hồ sơ', {'fields': ('ho_ten', 'vai_tro', 'ky_nangs')}),
