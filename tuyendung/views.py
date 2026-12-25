@@ -7,6 +7,7 @@ from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Count, Q
+from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views import View
@@ -306,7 +307,11 @@ def ghi_tin(tin, d):
 
 
 class DanhSachTin(ApiView):
-    SAP_XEP = {'moi': '-nam', 'luong': '-luong_max'}
+    # tin ghi "Từ 20 triệu" không có luong_max thì xếp theo luong_min
+    SAP_XEP = {
+        'moi': '-nam',
+        'luong': Coalesce('luong_max', 'luong_min').desc(),
+    }
     MOI_TRANG = 10
 
     def get(self, request):
@@ -337,7 +342,7 @@ class DanhSachTin(ApiView):
             q = q.filter(tinh__ten=g['tinh'])
         if g.get('luong_tu'):
             luong_tu = doc_so(g['luong_tu'], 'luong_tu', 0, LUONG_TOI_DA)
-            # tin ghi "Từ 20 triệu" không có luong_max, xét theo luong_min
+            # cũng như lúc sắp xếp, thiếu luong_max thì xét luong_min
             q = q.filter(
                 Q(luong_max__gte=luong_tu)
                 | Q(luong_max=None, luong_min__gte=luong_tu)

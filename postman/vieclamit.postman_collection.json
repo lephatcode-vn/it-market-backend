@@ -501,7 +501,7 @@
                 "exec": [
                   "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
                   "const kq = pm.response.json();",
-                  "pm.test(\"Mọi tin đều ở Hà Nội, tới 20 triệu trở lên\", () => pm.expect(kq.tong > 0 && kq.ket_qua.every(t => t.tinh === \"Hà Nội\" && t.luong_max >= 20000000)).to.be.true);",
+                  "pm.test(\"Mọi tin đều ở Hà Nội, tới 20 triệu trở lên\", () => pm.expect(kq.tong > 0 && kq.ket_qua.every(t => t.tinh === \"Hà Nội\" && (t.luong_max || t.luong_min) >= 20000000)).to.be.true);",
                   "pm.environment.set(\"ma_tin\", kq.ket_qua[0].id);"
                 ]
               }
@@ -1072,6 +1072,44 @@
                   "const kq = pm.response.json();",
                   "const co = kq.ket_qua.some(t => t.id === pm.environment.get(\"ma_tin_hai\"));",
                   "pm.test(\"Không có tin thứ hai\", () => pm.expect(!co).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sắp xếp theo lương tính cả tin chỉ có lương tối thiểu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tin/?sap_xep=luong",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tin",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "sap_xep",
+                  "value": "luong"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Trả về 200\", () => pm.response.to.have.status(200));",
+                  "const kq = pm.response.json();",
+                  "const muc = kq.ket_qua.map(t => t.luong_max || t.luong_min);",
+                  "pm.test(\"Tin thứ hai đứng đầu\", () => pm.expect(kq.ket_qua[0].id === pm.environment.get(\"ma_tin_hai\")).to.be.true);",
+                  "pm.test(\"Lương giảm dần\", () => pm.expect(muc.every((m, i) => i === 0 || muc[i - 1] >= m)).to.be.true);"
                 ]
               }
             }

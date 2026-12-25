@@ -117,8 +117,8 @@ class TinTuyenDung(models.Model):
     yeu_cau = models.TextField(blank=True)
 
     class Meta:
-        # hai cách sắp xếp của GET /api/tin/, có chỉ mục thì SQL Server
-        # không phải sắp xếp lại cả bảng để lấy 10 tin
+        # có chỉ mục theo năm thì SQL Server không phải sắp xếp lại cả
+        # bảng để lấy 10 tin mới nhất ở GET /api/tin/
         indexes = [
             models.Index(fields=['-nam', 'id'], name='tin_theo_nam'),
             models.Index(
