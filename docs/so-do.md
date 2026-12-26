@@ -1,8 +1,11 @@
 # Sơ đồ
 
-Ảnh sơ đồ lớp nằm trong thư mục `anh/`, dùng lại cho báo cáo. File
-[so-do-lop.mdj](so-do-lop.mdj) là bản cùng nội dung, mở bằng StarUML 8. Sơ đồ CSDL
-viết bằng Mermaid, GitHub tự vẽ.
+Năm ảnh sơ đồ lớp nằm trong thư mục `anh/`, dùng lại cho báo cáo. Hình được vẽ
+bằng SVG, viết bằng JavaScript trong một trang HTML, rồi dùng Playwright mở trang
+đó bằng Chromium và chụp ra PNG.
+
+File [so-do-lop.mdj](so-do-lop.mdj) là bản cùng nội dung, mở bằng StarUML 8. Sơ đồ
+CSDL viết bằng Mermaid, GitHub tự vẽ.
 
 ## CSDL
 
