@@ -64,6 +64,67 @@ Chạy trong PowerShell, tại thư mục gốc của repo.
 Muốn nạp lại từ đầu thì chạy `python manage.py flush` (xóa sạch dữ liệu, kể cả
 tài khoản) rồi làm lại bước 4 từ lệnh `nap_du_lieu`.
 
+## Tạo tài khoản
+
+CSDL mới cài chưa có tài khoản nào. Các request dưới đây gửi bằng Postman, phần
+body chọn raw, kiểu JSON. Tên và mật khẩu chỉ là ví dụ, bạn tự đặt cái khác.
+
+### Quản trị viên đầu tiên
+
+Điền `DJANGO_SUPERUSER_USERNAME` và `DJANGO_SUPERUSER_PASSWORD` trong `.env` rồi
+chạy lệnh ở bước 4 phần cài đặt:
+
+```powershell
+python manage.py createsuperuser --noinput
+```
+
+Tài khoản này gọi được các API quản trị và vào được trang `/admin/`.
+
+### Thành viên
+
+1. Đăng ký ở `POST /api/dang-ky/`:
+
+   ```json
+   {
+     "ten_dang_nhap": "sinhvien01",
+     "mat_khau": "HocPython@2026",
+     "ho_ten": "Nguyễn Văn A"
+   }
+   ```
+
+2. Đăng nhập ở `POST /api/dang-nhap/` bằng `ten_dang_nhap` và `mat_khau` vừa
+   tạo. Chép `token` trong kết quả, các bước sau gửi kèm header
+   `Authorization: Bearer <token>`.
+
+3. Khai báo kỹ năng ở `PUT /api/ho-so/`. Chưa có kỹ năng thì
+   `GET /api/goi-y/` sẽ báo lỗi:
+
+   ```json
+   {
+     "ky_nang": ["Python", "SQL", "Django"]
+   }
+   ```
+
+   Tên kỹ năng phải có trong hệ thống, xem ở
+   `GET /api/thong-ke/ky-nang/?top=100`.
+
+### Thêm quản trị viên khác
+
+Đăng ký tài khoản như thành viên, sau đó đăng nhập bằng quản trị viên đã có:
+
+1. Gọi `GET /api/nguoi-dung/` để xem `id` của tài khoản cần nâng quyền.
+2. Gọi `PUT /api/nguoi-dung/<id>/` với body:
+
+   ```json
+   {
+     "vai_tro": "quan_tri"
+   }
+   ```
+
+Tài khoản nâng quyền theo cách này gọi được API quản trị nhưng không vào được
+trang `/admin/`. Muốn hạ quyền thì gửi `"vai_tro": "thanh_vien"`, muốn khóa thì
+gửi `"hoat_dong": false`.
+
 ## Dùng API
 
 Đăng nhập ở `POST /api/dang-nhap/` để lấy token, sau đó gửi kèm header
