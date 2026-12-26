@@ -6,4 +6,3 @@ db.sqlite3
 .env
 *.parquet
 tinix_it.jsonl
-.claude/settings.local.json
